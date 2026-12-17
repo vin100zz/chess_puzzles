@@ -3,6 +3,8 @@
 PWA pour téléphone Android : 100 000 puzzles Lichess, un classement Glicko-2 qui suit ton niveau,
 et une analyse Stockfish après chaque puzzle. Tout marche sans réseau une fois l'appli installée.
 
+**Jouer : https://vin100zz.github.io/chess_puzzles/**
+
 ## Lancer
 
 ```powershell
@@ -12,7 +14,7 @@ npm run build      # vérifie les types puis construit dist/
 npm run preview    # http://127.0.0.1:4173 : la version construite, avec le mode hors ligne
 ```
 
-Sur le téléphone : ouvrir l'adresse publiée dans Chrome, menu ⋮ puis « Installer l'application ».
+Sur le téléphone : ouvrir https://vin100zz.github.io/chess_puzzles/ dans Chrome, menu ⋮ puis « Installer l'application ».
 Il faut une première visite en ligne ; ensuite tout part du cache (environ 6,5 Mo).
 
 ## Ce qu'il y a dedans
