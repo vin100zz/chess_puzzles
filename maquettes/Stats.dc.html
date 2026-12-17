@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Statistiques</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffffff;text-decoration:none}a:hover{color:#ffffff}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 412px; height: 880px; box-sizing: border-box; background: #312e2b; color: #ffffff; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="height: 56px; flex: none; display: flex; align-items: center; padding: 0 16px; background: #21201d">
+    <h1 style="margin: 0; font: 800 20px Montserrat, sans-serif">Statistiques</h1>
+    <span style="margin-left: auto; font-size: 13px; color: #a19f9c">Puzzles classés</span>
+  </header>
+
+  <main style="flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; min-height: 0">
+    <section style="background: #262522; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: flex-end; justify-content: space-between">
+        <div style="display: flex; flex-direction: column">
+          <span style="font-size: 14px; color: #c3c2c1">Classement</span>
+          <span style="font: 800 40px/1.05 Montserrat, sans-serif">1 516</span>
+        </div>
+        <span style="display: flex; align-items: center; gap: 4px; font-size: 14px; color: #c3c2c1; padding-bottom: 6px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#81b64c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+          <b style="color: #ffffff">{{ delta }}</b> {{ deltaLabel }}
+        </span>
+      </div>
+      <div role="group" aria-label="Période" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #1c1b19; border-radius: 8px; padding: 3px">
+        <sc-for list="{{ ranges }}" as="r" hint-placeholder-count="3">
+          <button type="button" onClick="{{ r.pick }}" style="height: 32px; border: 0; border-radius: 6px; background: {{ r.bg }}; color: {{ r.fg }}; font-size: 13px; font-weight: 700">{{ r.label }}</button>
+        </sc-for>
+      </div>
+      <div style="position: relative; width: 356px; height: 150px" role="img" aria-label="{{ aria }}">
+        <svg width="356" height="150" viewBox="0 0 356 150" style="position: absolute; left: 0; top: 0" aria-hidden="true">
+          <path d="{{ grid }}" stroke="#3a3835" stroke-width="1" fill="none"></path>
+          <polyline points="{{ pts }}" fill="none" stroke="#76a945" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>
+          <circle cx="{{ ex }}" cy="{{ ey }}" r="4" fill="#76a945" stroke="#262522" stroke-width="2"></circle>
+        </svg>
+        <sc-for list="{{ gridLabels }}" as="g" hint-placeholder-count="5">
+          <span style="position: absolute; left: 0; top: {{ g.top }}px; font-size: 11px; color: #a19f9c">{{ g.label }}</span>
+        </sc-for>
+        <span style="position: absolute; left: 306px; top: {{ endTop }}px; font-size: 13px; font-weight: 700; color: #ffffff">1 516</span>
+        <span style="position: absolute; left: 0; bottom: 0; font-size: 11px; color: #a19f9c">{{ startLabel }}</span>
+        <span style="position: absolute; left: 230px; bottom: 0; width: 70px; text-align: right; font-size: 11px; color: #a19f9c">aujourd'hui</span>
+      </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; border-radius: 10px; overflow: hidden">
+      <div style="background: #262522; padding: 9px 10px; display: flex; flex-direction: column"><span style="font: 800 18px Montserrat, sans-serif">342</span><span style="font-size: 12px; color: #a19f9c">Puzzles</span></div>
+      <div style="background: #262522; padding: 9px 10px; display: flex; flex-direction: column"><span style="font: 800 18px Montserrat, sans-serif">64 %</span><span style="font-size: 12px; color: #a19f9c">Réussite</span></div>
+      <div style="background: #262522; padding: 9px 10px; display: flex; flex-direction: column"><span style="font: 800 18px Montserrat, sans-serif">11</span><span style="font-size: 12px; color: #a19f9c">Série max</span></div>
+      <div style="background: #262522; padding: 9px 10px; display: flex; flex-direction: column"><span style="font: 800 18px Montserrat, sans-serif">1 552</span><span style="font-size: 12px; color: #a19f9c">Record</span></div>
+    </div>
+
+    <section style="background: #262522; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 9px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 15px; font-weight: 700">Réussite par thème</span>
+        <a href="Themes.dc.html" style="font-size: 13px; color: #c3c2c1">Tous les thèmes</a>
+      </div>
+      <sc-for list="{{ themes }}" as="t" hint-placeholder-count="5">
+        <div style="display: grid; grid-template-columns: 146px minmax(0, 1fr) 40px; align-items: center; gap: 10px; font-size: 13px">
+          <span style="color: #c3c2c1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ t.name }}</span>
+          <span style="height: 8px; border-radius: 4px; background: #3a3835; display: block; overflow: hidden"><span style="display: block; height: 100%; width: {{ t.w }}; border-radius: 4px; background: #76a945"></span></span>
+          <span style="text-align: right; font-weight: 700">{{ t.pct }}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="background: #262522; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 15px; font-weight: 700">10 derniers puzzles</span>
+      <div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{ recent }}" as="x" hint-placeholder-count="10">
+          <span title="{{ x.title }}" style="height: 28px; border-radius: 5px; background: {{ x.bg }}; display: grid; place-items: center; font-size: 13px; font-weight: 800">{{ x.s }}</span>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Navigation principale" style="height: 80px; flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #21201d; padding-bottom: 14px; box-sizing: border-box">
+    <a href="Accueil.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: #a19f9c"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a19f9c" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7v9h-5.5v-6h-6v6H3.5z"></path></svg>Accueil</a>
+    <a href="Themes.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: #a19f9c"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a19f9c" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect></svg>Thèmes</a>
+    <a href="Stats.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 700; color: #ffffff"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#81b64c" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"></path></svg>Stats</a>
+    <a href="Reglages.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: #a19f9c"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a19f9c" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>Réglages</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = [
+      { label: '7 j', start: 'il y a 7 j', note: 'en 7 jours', v: [1505, 1520, 1534, 1552, 1530, 1500, 1516] },
+      { label: '30 j', start: 'il y a 30 j', note: 'en 30 jours', v: [1400, 1392, 1405, 1418, 1410, 1423, 1431, 1425, 1440, 1436, 1448, 1442, 1455, 1462, 1450, 1458, 1471, 1466, 1480, 1474, 1489, 1495, 1484, 1505, 1520, 1534, 1552, 1530, 1500, 1516] },
+      { label: 'Tout', start: 'début', note: 'depuis le début', v: [1500, 1470, 1452, 1431, 1418, 1396, 1384, 1392, 1400, 1405, 1423, 1436, 1450, 1466, 1484, 1505, 1534, 1552, 1500, 1516] }
+    ];
+    const ri = (this.state && this.state.range != null) ? this.state.range : 1;
+    const d = D[ri], v = d.v, n = v.length;
+    const R = 300, T = 8, B = 128;
+    const mn = Math.min(...v), mx = Math.max(...v);
+    const lo = Math.floor((mn - 10) / 50) * 50, hi = Math.ceil((mx + 10) / 50) * 50;
+    const y = (val) => B - (val - lo) / (hi - lo) * (B - T);
+    const x = (i) => 36 + i * (R - 36) / (n - 1);
+    const pts = v.map((val, i) => x(i).toFixed(1) + ',' + y(val).toFixed(1)).join(' ');
+    const gridVals = [];
+    for (let g = lo; g <= hi; g += 50) gridVals.push(g);
+    const fmt = (k) => String(k).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const delta = v[n - 1] - v[0];
+    return {
+      ranges: D.map((r, i) => ({ label: r.label, bg: i === ri ? '#3c3a38' : 'transparent', fg: i === ri ? '#ffffff' : '#a19f9c', pick: () => this.setState({ range: i }) })),
+      pts, ex: x(n - 1).toFixed(1), ey: y(v[n - 1]).toFixed(1), endTop: Math.round(y(v[n - 1]) - 9),
+      grid: gridVals.map((g) => 'M36 ' + y(g).toFixed(1) + ' H300').join(' '),
+      gridLabels: gridVals.map((g) => ({ label: fmt(g), top: Math.round(y(g) - 7) })),
+      startLabel: d.start,
+      delta: (delta >= 0 ? '+' : '−') + Math.abs(delta), deltaLabel: d.note,
+      aria: 'Classement ' + d.note + ' : de ' + v[0] + ' à ' + v[n - 1] + ', record ' + mx,
+      themes: [['Mat du couloir', 82], ['Fourchette', 71], ['Clouage', 58], ['Attaque découverte', 44], ['Finale de pions', 39]].map(([name, p]) => ({ name, pct: p + ' %', w: p + '%' })),
+      recent: [1, 1, 0, 1, 1, 1, 0, 1, 1, 1].map((ok) => ({ s: ok ? '✓' : '✕', bg: ok ? '#45753c' : '#8f2a22', title: ok ? 'Réussi' : 'Raté' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

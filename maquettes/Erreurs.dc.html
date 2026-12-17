@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rejouer mes erreurs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffffff;text-decoration:none}a:hover{color:#ffffff}
+</style>
+</helmet>
+<div style="width: 412px; height: 880px; box-sizing: border-box; background: #312e2b; color: #ffffff; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="height: 56px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 12px 0 4px; background: #21201d">
+    <a href="Accueil.dc.html" aria-label="Retour" style="width: 44px; height: 44px; display: grid; place-items: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <h1 style="margin: 0; font: 800 20px Montserrat, sans-serif">Rejouer mes erreurs</h1>
+  </header>
+
+  <main style="flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 30px; min-height: 0">
+    <div style="display: flex; align-items: center; gap: 14px; background: #262522; border-radius: 12px; padding: 12px 14px">
+      <span style="font: 800 34px/1 Montserrat, sans-serif">12</span>
+      <span style="display: flex; flex-direction: column">
+        <span style="font-size: 15px; font-weight: 700">puzzles à revoir, non classés</span>
+        <span style="font-size: 13px; color: #c3c2c1">Un puzzle raté revient après 1, 3 puis 7 jours, jusqu'à ce que tu le réussisses du premier coup.</span>
+      </span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+        <a href="Puzzle.dc.html" style="display: flex; align-items: center; gap: 14px; background: #262522; border-radius: 12px; padding: 10px 12px 10px 10px">
+          <dc-import name="Board" fen="{{ r.fen }}" last="" size="76" coords="false" hint-size="76px,76px"></dc-import>
+          <span style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0">
+            <span style="font-size: 16px; font-weight: 700">{{ r.theme }}</span>
+            <span style="font-size: 13px; color: #c3c2c1">Puzzle {{ r.rating }} · raté {{ r.when }}</span>
+            <span style="font-size: 13px; color: {{ r.dueColor }}; font-weight: 700">{{ r.due }}</span>
+          </span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a19f9c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+        </a>
+      </sc-for>
+    </div>
+
+    <a href="Puzzle.dc.html" style="margin-top: auto; display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 10px; background: #81b64c; box-shadow: 0 4px 0 #45753c; font: 800 18px Montserrat, sans-serif">Rejouer les 5 du jour</a>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const R = [
+      ['Fourchette', '1 530', 'hier', 'À revoir aujourd’hui', 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 5'],
+      ['Clouage', '1 495', 'hier', 'À revoir aujourd’hui', 'r2qkb1r/ppp2ppp/2np1n2/4p3/2B1P1b1/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 1 6'],
+      ['Finale de pions', '1 560', 'il y a 3 jours', 'À revoir aujourd’hui', '8/5k2/8/3K4/4P3/8/8/8 w - - 0 1'],
+      ['Attaque découverte', '1 510', 'il y a 3 jours', 'À revoir aujourd’hui', 'r1b1kb1r/ppp2ppp/2n5/3qp3/3Pn3/2P2N2/PP3PPP/RNBQKB1R w KQkq - 0 7'],
+      ['Mat du couloir', '1 450', 'il y a 6 jours', 'À revoir aujourd’hui', '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1']
+    ];
+    return { rows: R.map(([theme, rating, when, due, fen]) => ({ theme, rating, when, due, fen, dueColor: '#81b64c' })) };
+  }
+}
+</script>
+</body>
+</html>

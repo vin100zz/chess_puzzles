@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "createdAt": "2026-12-17T14:56:26.560Z",
+        "reason": "Claude: user asked for a chess.com look and feel; Montserrat 800 + Roboto mirror chess.com and the user's existing chess-traits UI style.css"
+      },
+      {
+        "rule": "overused-font",
+        "value": "roboto",
+        "createdAt": "2026-12-17T14:56:26.742Z",
+        "reason": "Claude: user asked for a chess.com look and feel; Montserrat 800 + Roboto mirror chess.com and the user's existing chess-traits UI style.css"
+      }
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Solution du puzzle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#c3c2c1;text-decoration:none}a:hover{color:#ffffff}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 412px; height: 880px; box-sizing: border-box; background: #312e2b; color: #ffffff; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="height: 56px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 12px 0 4px; background: #21201d">
+    <a href="Accueil.dc.html" aria-label="Retour à l'accueil" style="width: 44px; height: 44px; display: grid; place-items: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <h1 style="margin: 0; font: 800 19px Montserrat, sans-serif">Puzzle classé</h1>
+    <span style="margin-left: auto; display: flex; align-items: center; gap: 6px; background: #3c3a38; border-radius: 20px; padding: 3px 12px 3px 4px; font-size: 16px; font-weight: 700"><img src="/_blob/411b0484b05ccc154bce4409ee8848ab" alt="" style="width: 28px; height: 28px">1 482</span>
+  </header>
+  <div style="height: 44px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 14px; color: #c3c2c1">
+    <span>Ton classement <b style="color: #ffffff; font-size: 16px">1 482</b> <b style="color: #f05a4f">−18</b></span>
+    <span>Puzzle <b style="color: #ffffff; font-size: 16px">1 480</b></span>
+  </div>
+
+  <div style="width: 412px; height: 412px; flex: none">
+    <dc-import name="Board" fen="3R2k1/pp3ppp/4b3/8/8/2N5/PqP2PPP/6K1 b - - 0 24" last="d1d8" size="412" hint-size="412px,412px"></dc-import>
+  </div>
+
+  <main style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 14px; min-height: 0">
+    <div style="background: #262522; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; gap: 14px; align-items: center">
+        <span style="width: 48px; height: 48px; border-radius: 8px; background: #3c3a38; display: grid; place-items: center; flex: none"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
+        <span style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font: 800 19px Montserrat, sans-serif">Solution</span>
+          <span style="font-size: 14px; color: #c3c2c1">Puzzle compté comme raté (−18).</span>
+        </span>
+      </div>
+      <div style="display: flex; gap: 4px; flex-wrap: wrap">
+        <span style="padding: 5px 9px; border-radius: 6px; font-size: 15px; font-weight: 500; color: #c3c2c1">23. Dd8+&nbsp;!</span>
+        <span style="padding: 5px 9px; border-radius: 6px; font-size: 15px; font-weight: 500; color: #c3c2c1">Txd8</span>
+        <span style="padding: 5px 9px; border-radius: 6px; font-size: 15px; font-weight: 700; background: #55524f">24. Txd8#</span>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #c3c2c1">La dame noire a quitté b6&nbsp;: plus rien ne défend d8. Dd8+ force Txd8, puis Txd8 fait mat, le roi étant enfermé par ses propres pions.</p>
+    </div>
+  </main>
+
+  <nav aria-label="Actions du puzzle" style="height: 92px; flex: none; display: flex; align-items: flex-start; gap: 4px; padding: 8px 10px 0; box-sizing: border-box; background: #21201d">
+    <a href="Puzzle.dc.html" style="flex: 1; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"></path><path d="M4 4v4.5h4.5"></path></svg>Rejouer</a>
+    <button type="button" disabled style="flex: 1; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; border: 0; background: none; color: #c3c2c1; opacity: 0.35"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>Solution</button>
+    <a href="Analyse.dc.html" style="flex: 1; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path></svg>Analyser</a>
+    <a href="Puzzle.dc.html" style="flex: 1.7; height: 52px; margin: 4px 0 0 6px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #81b64c; box-shadow: 0 4px 0 #45753c; color: #ffffff; font: 800 17px Montserrat, sans-serif">Suivant</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

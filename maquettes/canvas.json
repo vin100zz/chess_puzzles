@@ -1,0 +1,27 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-17T10:45:00Z"},"title":"Maquettes des écrans","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":412,"h":880,"title":"Bienvenue · choix du niveau","is_interactive":true},
+"Accueil.dc.html":{"x":492,"y":0,"w":412,"h":880,"title":"Accueil","is_interactive":true},
+"Themes.dc.html":{"x":984,"y":0,"w":412,"h":880,"title":"Par thème","is_interactive":true},
+"Erreurs.dc.html":{"x":1476,"y":0,"w":412,"h":880,"title":"Rejouer mes erreurs","is_interactive":true},
+"Puzzle.dc.html":{"x":0,"y":1300,"w":412,"h":880,"title":"Puzzle · à toi de jouer","is_interactive":true},
+"Indice.dc.html":{"x":492,"y":1300,"w":412,"h":880,"title":"Puzzle · indice","is_interactive":true},
+"Reussi.dc.html":{"x":984,"y":1300,"w":412,"h":880,"title":"Verdict · réussi","is_interactive":true},
+"Rate.dc.html":{"x":1476,"y":1300,"w":412,"h":880,"title":"Verdict · raté","is_interactive":true},
+"Solution.dc.html":{"x":1968,"y":1300,"w":412,"h":880,"title":"Solution affichée","is_interactive":true},
+"Analyse.dc.html":{"x":0,"y":2600,"w":412,"h":880,"title":"Analyse · position clé","is_interactive":true},
+"AnalyseEssai.dc.html":{"x":492,"y":2600,"w":412,"h":880,"title":"Analyse · pourquoi ton coup échoue","is_interactive":true},
+"Stats.dc.html":{"x":0,"y":3900,"w":412,"h":880,"title":"Statistiques","is_interactive":true},
+"Reglages.dc.html":{"x":492,"y":3900,"w":412,"h":880,"title":"Réglages","is_interactive":true},
+"Board.dc.html":{"x":984,"y":3900,"w":412,"h":412,"title":"Composant échiquier"}
+},
+"order":["Main.dc.html","Board.dc.html","Accueil.dc.html","Themes.dc.html","Erreurs.dc.html","Puzzle.dc.html","Indice.dc.html","Reussi.dc.html","Rate.dc.html","Solution.dc.html","Analyse.dc.html","AnalyseEssai.dc.html","Stats.dc.html","Reglages.dc.html"],
+"notes":{
+"t1":{"x":0,"y":-300,"text":"Démarrer et choisir","kind":"title1","maxW":1888},
+"t2":{"x":0,"y":1000,"text":"Résoudre un puzzle","kind":"title1","maxW":2380},
+"t3":{"x":0,"y":2300,"text":"Comprendre : l'analyse","kind":"title1","maxW":904},
+"t4":{"x":0,"y":3600,"text":"Suivre et régler","kind":"title1","maxW":1396},
+"s1":{"x":1968,"y":0,"w":340,"text":"Écran Pixel 9 Pro XL : 412 × 880 px CSS (hauteur sans la barre d'état). Les classements, statistiques et positions des listes sont des données d'exemple ; le puzzle principal est celui de la proposition, vérifié avec Stockfish.","fill":"green"},
+"s2":{"x":2460,"y":1300,"w":320,"text":"Les boutons sont reliés entre eux : lance Play sur un écran pour enchaîner le parcours.","fill":"blue"}
+},
+"designSystems":[]}

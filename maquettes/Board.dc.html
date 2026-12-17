@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Échiquier</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: {{ size }}px; height: {{ size }}px; font-family: Roboto, system-ui, sans-serif; color: #ffffff">
+  <div style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr))">
+    <sc-for list="{{ squares }}" as="q" hint-placeholder-count="64">
+      <div style="position: relative; background: {{ q.bg }}; box-shadow: {{ q.shadow }}">
+        <sc-if value="{{ q.rank }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 3px; top: 2px; font-size: 12px; font-weight: 700; color: {{ q.lc }}">{{ q.rank }}</span></sc-if>
+        <sc-if value="{{ q.file }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: 4px; bottom: 1px; font-size: 12px; font-weight: 700; color: {{ q.lc }}">{{ q.file }}</span></sc-if>
+        <sc-if value="{{ q.img }}" hint-placeholder-val="{{ false }}"><img src="{{ q.img }}" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%"></sc-if>
+        <sc-if value="{{ q.dot }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 34%; top: 34%; width: 32%; height: 32%; border-radius: 50%; background: rgba(0, 0, 0, 0.2)"></span></sc-if>
+        <sc-if value="{{ q.cap }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 4%; top: 4%; width: 92%; height: 92%; border-radius: 50%; box-shadow: inset 0 0 0 5px rgba(0, 0, 0, 0.2)"></span></sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <sc-if value="{{ hasArrow }}" hint-placeholder-val="{{ false }}">
+    <svg viewBox="0 0 8 8" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none" aria-hidden="true"><polygon points="{{ arrowPts }}" fill="{{ arrowColor }}"></polygon></svg>
+  </sc-if>
+  <sc-if value="{{ hasBadge }}" hint-placeholder-val="{{ false }}">
+    <span style="position: absolute; left: {{ bx }}px; top: {{ by }}px; width: 26px; height: 26px; border-radius: 50%; background: {{ bc }}; color: #ffffff; display: grid; place-items: center; font-size: 13px; font-weight: 800; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55)">{{ bt }}</span>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"fen":{"editor":"text","default":"2r3k1/pp3ppp/4b3/8/8/2N5/PqPQ1PPP/3R2K1 w - - 0 23"},"last":{"editor":null},"sel":{"editor":null},"dots":{"editor":null},"caps":{"editor":null},"red":{"editor":null},"ring":{"editor":null},"badge":{"editor":null},"arrow":{"editor":null},"arrowColor":{"editor":null},"size":{"editor":null},"coords":{"editor":null},"$preview":{"width":412,"height":412}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = {
+      wK: '/_blob/bc69a8b1cd248903a560ff29bdb34f8f', wQ: '/_blob/4a18b0e12131a5065b5d8e070cbc6659', wR: '/_blob/559a97998d82e5b1b138437d3dbf6015',
+      wB: '/_blob/37b8bc28ae0e5621a8c7be9b438f4880', wN: '/_blob/411b0484b05ccc154bce4409ee8848ab', wP: '/_blob/3927737939424a40892cb014686a5919',
+      bK: '/_blob/74cf70c312c926168d69e7f83baf69b4', bQ: '/_blob/977eec9a187ccf195321636d1cc12274', bR: '/_blob/de0d86ad2e68702115e6ce06537adf6e',
+      bB: '/_blob/7aa1164ba9d86279a241badc1084acae', bN: '/_blob/6f1415f4e0111e08a23dadaa40a161d7', bP: '/_blob/b0e1e694894236db8aa95836002f1fae'
+    };
+    const F = 'abcdefgh';
+    const pr = this.props;
+    const fen = String(pr.fen || '2r3k1/pp3ppp/4b3/8/8/2N5/PqPQ1PPP/3R2K1 w - - 0 23').split(' ')[0];
+    const list = (s) => String(s || '').split(/[\s,]+/).filter(Boolean);
+    const last = String(pr.last == null ? (pr.fen ? '' : 'b6b2') : pr.last);
+    const lastSq = last ? [last.slice(0, 2), last.slice(2, 4)] : [];
+    const sel = String(pr.sel || ''), red = String(pr.red || ''), ring = String(pr.ring || '');
+    const dots = list(pr.dots), caps = list(pr.caps);
+    const size = parseInt(pr.size == null ? 412 : pr.size, 10) || 412;
+    const coords = pr.coords !== false && pr.coords !== 'false' && size >= 200;
+    const cell = size / 8;
+    const xy = (sq) => [F.indexOf(sq[0]), 8 - parseInt(sq[1], 10)];
+    const squares = [];
+    fen.split('/').forEach((row, y) => {
+      const cells = [];
+      for (const c of row) { if (/\d/.test(c)) { for (let i = 0; i < +c; i++) cells.push(''); } else cells.push(c); }
+      cells.forEach((c, x) => {
+        const sq = F[x] + (8 - y), light = (x + y) % 2 === 0, hl = lastSq.includes(sq) || sel === sq;
+        squares.push({
+          bg: light ? (hl ? '#f5f682' : '#ebecd0') : (hl ? '#b9ca43' : '#739552'),
+          lc: light ? '#739552' : '#ebecd0',
+          img: c ? P[(c === c.toUpperCase() ? 'w' : 'b') + c.toUpperCase()] : '',
+          shadow: red === sq ? 'inset 0 0 0 80px rgba(224, 40, 40, 0.55)' : ring === sq ? 'inset 0 0 0 4px #ffaa00' : 'none',
+          rank: coords && x === 0 ? String(8 - y) : '',
+          file: coords && y === 7 ? F[x] : '',
+          dot: dots.includes(sq), cap: caps.includes(sq)
+        });
+      });
+    });
+    let arrowPts = '', hasArrow = false;
+    const ar = String(pr.arrow || '');
+    if (ar.length >= 4) {
+      const [x1, y1] = xy(ar.slice(0, 2)), [x2, y2] = xy(ar.slice(2, 4));
+      const X1 = x1 + 0.5, Y1 = y1 + 0.5, X2 = x2 + 0.5, Y2 = y2 + 0.5, dx = X2 - X1, dy = Y2 - Y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, px = -uy, py = ux;
+      const tx = X2 - ux * 0.12, ty = Y2 - uy * 0.12, bx = tx - ux * 0.42, by = ty - uy * 0.42, sx = X1 + ux * 0.18, sy = Y1 + uy * 0.18, w = 0.11, hw = 0.27;
+      arrowPts = [[sx + px * w, sy + py * w], [bx + px * w, by + py * w], [bx + px * hw, by + py * hw], [tx, ty], [bx - px * hw, by - py * hw], [bx - px * w, by - py * w], [sx - px * w, sy - py * w]].map((p) => p[0].toFixed(3) + ',' + p[1].toFixed(3)).join(' ');
+      hasArrow = true;
+    }
+    const b = String(pr.badge || '').split('|');
+    let hasBadge = false, bx = 0, by = 0;
+    if (b.length === 3) {
+      const [x, y] = xy(b[0]);
+      bx = Math.min((x + 1) * cell - 19, size - 26);
+      by = y * cell - 8;
+      hasBadge = true;
+    }
+    return { size, squares, hasArrow, arrowPts, arrowColor: pr.arrowColor || 'rgba(255, 170, 0, 0.85)', hasBadge, bx, by, bt: b[1] || '', bc: b[2] || '#81b64c' };
+  }
+}
+</script>
+</body>
+</html>

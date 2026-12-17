@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Analyse de ton essai</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffffff;text-decoration:none}a:hover{color:#ffffff}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 412px; height: 880px; box-sizing: border-box; background: #312e2b; color: #ffffff; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="height: 56px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 12px 0 4px; background: #21201d">
+    <a href="Analyse.dc.html" aria-label="Retour à la position clé" style="width: 44px; height: 44px; display: grid; place-items: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <h1 style="margin: 0; font: 800 19px Montserrat, sans-serif">Analyse</h1>
+    <span style="margin-left: 8px; font-size: 12px; color: #a19f9c">Stockfish · prof. 20</span>
+    <span style="margin-left: auto; display: flex; align-items: center; gap: 6px; background: #3c3a38; border-radius: 20px; padding: 3px 12px 3px 4px; font-size: 16px; font-weight: 700"><img src="/_blob/411b0484b05ccc154bce4409ee8848ab" alt="" style="width: 28px; height: 28px">1 482</span>
+  </header>
+
+  <div style="flex: none; display: flex; flex-direction: column">
+    <div style="height: 18px; position: relative; background: #403d39" role="img" aria-label="Évaluation : −0,3, léger avantage noir">
+      <span style="position: absolute; left: 0; top: 0; bottom: 0; width: 47%; background: #ffffff"></span>
+      <span style="position: absolute; right: 8px; top: 0; font-size: 12px; line-height: 18px; font-weight: 700; color: #ffffff">−0,3</span>
+    </div>
+    <div style="background: #262522; display: flex; flex-direction: column; padding: 4px 0">
+      <div style="height: 30px; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 14px; white-space: nowrap; overflow: hidden">
+        <span style="min-width: 34px; text-align: center; border-radius: 4px; padding: 2px 5px; font-size: 13px; font-weight: 800; background: #121110">−0,3</span>
+        <span style="color: #c3c2c1; overflow: hidden; text-overflow: ellipsis">23… Da3 24. Ce3 h6 25. Dd4 b5</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="width: 412px; height: 412px; flex: none">
+    <dc-import name="Board" fen="2r3k1/pp3ppp/4b3/3N4/8/8/PqPQ1PPP/3R2K1 b - - 1 23" last="c3d5" badge="d5|✕|#ff7769" arrow="b2a3" size="412" hint-size="412px,412px"></dc-import>
+  </div>
+
+  <div style="height: 46px; flex: none; display: flex; align-items: center; gap: 2px; padding: 0 8px; background: #21201d; overflow: hidden">
+    <span style="flex: none; display: flex; align-items: center; gap: 5px; padding: 6px 8px; border-radius: 6px; font-size: 15px; font-weight: 500; opacity: 0.55"><span style="color: #a19f9c">22…</span>Dxb2</span>
+    <span style="flex: none; display: flex; align-items: center; gap: 5px; padding: 6px 8px; border-radius: 6px; font-size: 15px; font-weight: 500; background: #55524f"><span style="color: #a19f9c">23.</span><span style="width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: #ff7769">×</span>Cd5</span>
+    <span style="flex: none; font-size: 13px; color: #a19f9c; padding-left: 6px">variante · ton essai</span>
+  </div>
+
+  <main style="flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; min-height: 0">
+    <section style="background: #262522; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 13px; font-weight: 500; color: #a19f9c">Ton coup contre la solution</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <a href="Analyse.dc.html" style="display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 8px; background: #1c1b19">
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700"><span style="width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 800; background: #1baca6">!!</span>Dd8+</span>
+          <span style="font-size: 13px; color: #c3c2c1">Mat en 2</span>
+        </a>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 8px; background: #1c1b19; box-shadow: inset 0 0 0 2px #ff7769">
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700"><span style="width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: #ff7769">×</span>Cd5</span>
+          <span style="font-size: 13px; color: #c3c2c1">−0,3 · occasion manquée</span>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #c3c2c1">Après 23… Da3, la dame noire couvre f8&nbsp;: Dd8+ ne mate plus (Txd8 Txd8+ Df8). Le mat n'existait qu'au coup 23.</p>
+    </section>
+    <span style="font-size: 13px; color: #a19f9c; padding: 0 2px">Bouge n'importe quelle pièce pour explorer une autre idée.</span>
+  </main>
+
+  <nav aria-label="Navigation dans l'analyse" style="height: 92px; flex: none; display: flex; align-items: flex-start; gap: 4px; padding: 8px 10px 0; box-sizing: border-box; background: #21201d">
+    <a href="Analyse.dc.html" style="flex: 1; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: #c3c2c1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 5l-8 7 8 7"></path></svg>Début</a>
+    <a href="Analyse.dc.html" style="flex: 1; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: #c3c2c1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Préc.</a>
+    <button type="button" disabled style="flex: 1; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; border: 0; background: none; color: #c3c2c1; opacity: 0.35"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>Suiv.</button>
+    <a href="Puzzle.dc.html" style="flex: 1.7; height: 52px; margin: 4px 0 0 6px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #81b64c; box-shadow: 0 4px 0 #45753c; color: #ffffff; font: 800 17px Montserrat, sans-serif">Suivant</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

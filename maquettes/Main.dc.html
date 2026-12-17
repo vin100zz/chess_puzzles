@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bienvenue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#81b64c}a:hover{color:#a3d160}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 412px; height: 880px; box-sizing: border-box; background: #312e2b; color: #ffffff; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; gap: 18px; padding: 28px 20px 28px">
+  <div style="display: flex; align-items: center; gap: 10px">
+    <img src="/_blob/411b0484b05ccc154bce4409ee8848ab" alt="" style="width: 40px; height: 40px">
+    <span style="font: 800 22px Montserrat, sans-serif">Puzzles</span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px">
+    <h1 style="margin: 0; font: 800 30px/1.1 Montserrat, sans-serif">Quel est ton niveau&nbsp;?</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.45; color: #c3c2c1">Tes premiers puzzles seront choisis autour de ce classement. Ensuite, il monte ou descend après chaque puzzle.</p>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <sc-for list="{{ levels }}" as="l" hint-placeholder-count="5">
+      <button type="button" onClick="{{ l.pick }}" style="display: flex; align-items: center; gap: 14px; height: 62px; padding: 0 16px; border-radius: 10px; border: 2px solid {{ l.border }}; background: {{ l.bg }}; color: #ffffff; text-align: left">
+        <span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid {{ l.border }}; box-sizing: border-box; display: grid; place-items: center; flex: none">
+          <sc-if value="{{ l.on }}" hint-placeholder-val="{{ false }}"><span style="width: 10px; height: 10px; border-radius: 50%; background: #81b64c"></span></sc-if>
+        </span>
+        <span style="display: flex; flex-direction: column; flex: 1; min-width: 0">
+          <span style="font-size: 17px; font-weight: 700">{{ l.name }}</span>
+          <span style="font-size: 13px; color: #a19f9c">{{ l.desc }}</span>
+        </span>
+        <span style="font: 800 19px Montserrat, sans-serif">{{ l.r }}</span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="margin-top: auto; background: #262522; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#81b64c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.6 2.6L16 9.6"></path></svg>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-weight: 700; font-size: 16px">Prêt hors ligne</span>
+        <span style="font-size: 13px; color: #c3c2c1">100 000 puzzles et Stockfish sont sur ton téléphone · 11,8 Mo</span>
+      </div>
+    </div>
+    <div style="height: 6px; border-radius: 3px; background: #81b64c"></div>
+  </div>
+  <a href="Accueil.dc.html" style="display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 10px; background: #81b64c; box-shadow: 0 4px 0 #45753c; color: #ffffff; font: 800 20px Montserrat, sans-serif; text-decoration: none; margin-bottom: 4px">Commencer</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const L = [
+      ['Débutant', 'Tu connais les règles', '800'],
+      ['Intermédiaire', 'Tu joues en ligne ou en club', '1 200'],
+      ['Confirmé', 'Tu vois les tactiques simples', '1 500'],
+      ['Fort', 'Les combinaisons ne te font pas peur', '1 800'],
+      ['Je ne sais pas', 'Départ à 1 500, ajustement rapide', '≈ 1 500']
+    ];
+    const p = (this.state && this.state.picked != null) ? this.state.picked : 2;
+    return {
+      levels: L.map((l, i) => ({
+        name: l[0], desc: l[1], r: l[2], on: i === p,
+        border: i === p ? '#81b64c' : '#3a3835',
+        bg: i === p ? '#2c3325' : '#262522',
+        pick: () => this.setState({ picked: i })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "puzzles-echecs",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Puzzles d'échecs hors ligne (PWA) : classement Glicko-2, analyse Stockfish.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "puzzles": "node scripts/build-puzzles.mjs",
+    "icons": "python scripts/make-icons.py"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0"
+  }
+}

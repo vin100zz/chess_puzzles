@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appli puzzles d'échecs</title>
+<meta name="claude:search" content="Proposition d'application PWA de puzzles d'échecs jouable hors ligne sur téléphone Android, dans le style sombre et vert de chess.com. On y résout un puzzle d'exemple dans une maquette de téléphone, on l'analyse avec des évaluations Stockfish et on simule l'évolution d'un classement Glicko-2. La page couvre la base de puzzles Lichess, l'analyse des coups, la mise en page pour grand écran, l'architecture et le plan de réalisation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#312e2b;--bg2:#262421;--panel:#262522;--ph:#21201d;--deep:#1c1b19;--line:#3a3835;--ink:#fff;--ink2:#c3c2c1;--ink3:#a19f9c;--green:#81b64c;--green-d:#45753c;--btn:#3c3a38;--btn-d:#2b2927;--light:#ebecd0;--dark:#739552;--hl-l:#f5f682;--hl-d:#b9ca43;--red:#e02828;--bad:#f05a4f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,Roboto,sans-serif;margin:0}
+h1{font-size:clamp(32px,5.2vw,52px);line-height:1.05;font-weight:800;margin-bottom:18px}
+h2{font-size:clamp(26px,3.6vw,38px);line-height:1.08;font-weight:800;margin-bottom:14px}
+h3{font-size:18px;line-height:1.25;font-weight:700;margin-bottom:10px}
+p{margin:0 0 14px;max-width:68ch}
+ul,ol{margin:0;padding-left:20px}
+li{margin:5px 0}
+a{color:var(--green)}
+b{font-weight:700}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:#ffffff14;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+pre{background:var(--deep);border-radius:8px;padding:14px;margin:0 0 10px;font:13px/1.5 ui-monospace,Consolas,monospace;color:var(--ink2)}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2)}
+.lead{font-size:18px;color:var(--ink2)}
+.muted{color:var(--ink3);font-size:14px}
+.two{display:grid;gap:28px 44px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));align-items:start}
+.box{background:var(--panel);border-radius:12px;padding:20px}
+
+nav.top{display:flex;align-items:center;gap:2px;overflow-x:auto;background:var(--ph);border-bottom:1px solid var(--line);padding:0 max(5vw,16px);z-index:9;scrollbar-width:none}
+nav.top a{flex:none;color:var(--ink2);text-decoration:none;padding:15px 10px;font-weight:500;font-size:15px}
+nav.top a:hover{color:#fff}
+nav.top .brand{color:#fff;font:800 17px Montserrat,sans-serif;display:flex;align-items:center;gap:8px;padding-left:0;margin-right:10px}
+nav.top .brand img{width:28px;height:28px}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+
+.hero{display:grid;gap:28px 56px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t p" "d p";align-items:start}
+.hero>.ht{grid-area:t}.hero>.pw{grid-area:p}.hero>.hd{grid-area:d}
+@media(max-width:899px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "p" "d"}}
+.keys{display:grid;gap:2px;border-radius:12px;overflow:hidden}
+.keys div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:14px;background:var(--panel);padding:13px 16px}
+.keys span:first-child{color:var(--ink3);font-weight:500}
+@media(max-width:480px){.keys div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.cta{margin-top:18px;color:var(--ink2)}
+
+.pw{--s:.8}
+.phone{position:relative;margin:10px auto 0;width:calc(412px*var(--s));height:calc(915px*var(--s));border-radius:calc(46px*var(--s));overflow:hidden;box-shadow:0 0 0 calc(10px*var(--s)) #0c0c0b,0 0 0 calc(12px*var(--s)) #5a5652,0 28px 70px #000b}
+.pnote{width:calc(412px*var(--s));max-width:100%;margin:22px auto 0;font-size:14px;color:var(--ink3)}
+.scr{position:absolute;left:0;top:0;width:412px;height:915px;transform:scale(var(--s));transform-origin:0 0;background:var(--bg);display:flex;flex-direction:column;font-size:15px;line-height:1.35;user-select:none;-webkit-user-select:none;overflow:hidden}
+.sb{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:14px;font-weight:500;position:relative;background:var(--ph)}
+.sb::after{content:"";position:absolute;left:50%;top:9px;width:17px;height:17px;margin-left:-8px;border-radius:50%;background:#050505;box-shadow:0 0 0 2px #1a1a1a}
+.sb span{display:flex;gap:6px;align-items:center}
+.ab{height:52px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px 0 4px;background:var(--ph)}
+.ab .bk{width:44px;height:44px;border:0;background:none;color:#fff;display:grid;place-items:center;border-radius:50%}
+.ab .bk:disabled{opacity:.4}
+.ab h4{margin:0;font:800 19px Montserrat,sans-serif}
+.pill{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--btn);border-radius:20px;padding:3px 12px 3px 4px;font-weight:700;font-size:16px}
+.pill img{width:28px;height:28px}
+.meta{height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 14px;color:var(--ink2);font-size:14px}
+.meta b{color:#fff;font-size:16px;margin-left:4px}
+.up{color:var(--green)!important}.dn{color:var(--bad)!important}
+.bd{position:relative;width:412px;height:412px;flex:none;touch-action:none;cursor:pointer}
+.sqs{position:absolute;inset:0;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr)}
+.q{position:relative;font:700 12px Roboto,sans-serif}
+.q.l{background:var(--light);color:var(--dark)}.q.d{background:var(--dark);color:var(--light)}
+.q.l.h{background:var(--hl-l)}.q.d.h{background:var(--hl-d)}
+.q.x{box-shadow:inset 0 0 0 60px #e0282888}
+.q.hint{box-shadow:inset 0 0 0 4px #ffaa00;animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{box-shadow:inset 0 0 0 7px #ffaa00}}
+.q .r{position:absolute;left:3px;top:2px}.q .f{position:absolute;right:4px;bottom:1px}
+.pcs{position:absolute;inset:0}
+.pc{position:absolute;left:0;top:0;width:12.5%;height:12.5%;pointer-events:none;transition:transform .15s ease-out;z-index:2}
+.pc.dim{opacity:.3}
+.ghost{z-index:7;transition:none;transform:scale(1.15)}
+.dot{position:absolute;width:12.5%;height:12.5%;display:grid;place-items:center;pointer-events:none;z-index:3}
+.dot::after{content:"";width:32%;height:32%;border-radius:50%;background:#00000030}
+.dot.cap::after{width:88%;height:88%;background:none;box-shadow:inset 0 0 0 5px #00000030}
+.bdg{position:absolute;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 12px Roboto,sans-serif;color:#fff;transform:translate(-70%,-35%);box-shadow:0 1px 3px #0008;z-index:5;pointer-events:none}
+.bdg.e{transform:translate(-100%,-35%)}
+.ar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.low{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.st{flex:1;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.card{background:var(--panel);border-radius:10px;padding:14px;display:flex;gap:14px;align-items:center}
+.ico{width:48px;height:48px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}
+.ico img{width:42px;height:42px}
+.ico.w{background:#fff}.ico.b{background:#1c1b19}.ico.ok{background:var(--green)}.ico.bad{background:var(--red)}.ico.sh{background:var(--btn)}
+.ct{font:800 19px Montserrat,sans-serif;margin-bottom:2px}
+.cs{color:var(--ink2);font-size:14px}
+.tip{margin:0;font-size:14px;color:#ffc861;padding:0 4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tags span{background:var(--btn);border-radius:12px;padding:3px 10px;font-size:13px;color:var(--ink2)}
+.tb{height:76px;flex:none;display:flex;align-items:center;gap:4px;padding:0 10px;background:var(--ph)}
+.tb button{flex:1;height:60px;background:none;border:0;color:var(--ink2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 12px Roboto,sans-serif;border-radius:8px}
+.tb button:not(:disabled):active{background:#ffffff12}
+.tb button:disabled{opacity:.3;cursor:default}
+.tb .go{flex:1.7;height:50px;background:var(--green);color:#fff;font:800 17px Montserrat,sans-serif;box-shadow:0 4px 0 var(--green-d);border-radius:10px;margin:0 0 4px 6px}
+.tb .go:disabled{background:var(--btn);box-shadow:0 4px 0 var(--btn-d);opacity:.6}
+.gb{height:22px;flex:none;display:grid;place-items:center;background:var(--ph)}
+.gb i{width:118px;height:4px;border-radius:2px;background:#ffffffa0}
+.toast{position:absolute;left:16px;right:16px;bottom:112px;background:#121110;color:#fff;border-radius:10px;padding:12px 14px;font-size:14px;box-shadow:0 8px 24px #000a;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+.ez{height:62px;flex:none;display:flex;flex-direction:column}
+.eb{height:18px;flex:none;background:#403d39;position:relative;overflow:hidden}
+.eb i{position:absolute;left:0;top:0;bottom:0;background:#fff;transition:width .3s}
+.eb.unk i{background:#8b8987}
+.eb b{position:absolute;top:0;left:8px;font:700 12px/18px Roboto,sans-serif;color:#312e2b}
+.eb b.r{left:auto;right:8px;color:#fff}
+.el{flex:1;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--panel);font:15px Roboto,sans-serif;white-space:nowrap;overflow:hidden;border:0;color:#fff;text-align:left;width:100%}
+.ev{background:#fff;color:#312e2b;font-weight:800;border-radius:4px;padding:2px 6px;font-size:13px;flex:none}
+.ev.b{background:#121110;color:#fff;box-shadow:inset 0 0 0 1px #4a4744}
+.ev.u{background:var(--btn);color:var(--ink2)}
+.pv{overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+.mv{height:48px;flex:none;display:flex;align-items:center;gap:2px;padding:0 8px;overflow-x:auto;background:var(--ph);scrollbar-width:none}
+.mv button{flex:none;background:none;border:0;color:#fff;font:500 15px Roboto,sans-serif;padding:6px 7px;border-radius:6px;display:flex;gap:4px;align-items:center}
+.mv .n{color:var(--ink3)}
+.mv .cur{background:#55524f}
+.mv .fut{opacity:.5}
+.mb{width:19px;height:19px;border-radius:50%;display:inline-grid;place-items:center;font:800 10px Roboto,sans-serif;color:#fff;font-style:normal}
+.cp{flex:1;overflow:auto;padding:10px 12px}
+.cp h5{margin:0 0 8px;font:500 13px Roboto,sans-serif;color:var(--ink3)}
+.row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;background:var(--panel);margin-bottom:6px;width:100%;border:0;color:#fff;text-align:left;font:15px Roboto,sans-serif}
+.row .san{font-weight:700;min-width:64px}
+.row .why{color:var(--ink2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tag{font-size:12px;padding:1px 7px;border-radius:8px;background:#ffffff1c;color:var(--ink2);flex:none}
+.cp p{font-size:13px;color:var(--ink3);margin:4px 2px}
+
+.steps{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:26px}
+.step{background:var(--panel);border-radius:12px;padding:20px}
+.step h3{display:flex;align-items:center;gap:10px}
+.step h3 img{width:32px;height:32px}
+.step li{color:var(--ink2)}
+
+.calc{display:grid;gap:18px}
+.f label{display:block;font-size:14px;color:var(--ink2);margin-bottom:6px}
+.f label b{color:#fff}
+.frow{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+input[type=number],select{font:16px Roboto,sans-serif;height:44px;padding:0 12px;background:var(--deep);color:#fff;border:1px solid var(--line);border-radius:8px;width:100%}
+input[type=range]{width:100%;accent-color:var(--green);height:44px;margin:0}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;border-radius:10px;overflow:hidden}
+.out div{background:var(--deep);padding:14px 16px;font-size:14px;color:var(--ink2)}
+.out b{display:block;font:800 clamp(26px,4vw,36px)/1.1 Montserrat,sans-serif;color:#fff;margin-bottom:2px}
+.btn{height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--btn);color:#fff;font:700 15px Roboto,sans-serif;box-shadow:0 3px 0 var(--btn-d)}
+.ctl{display:flex;gap:14px;align-items:end;flex-wrap:wrap}
+.ctl .f{flex:1 1 220px}
+#sim{width:100%;height:260px;display:block;margin-top:10px}
+#sim text{fill:var(--ink3);font:13px Roboto,sans-serif}
+#sim .g{fill:var(--green)}
+.rules li{margin:9px 0}
+
+.bars{display:grid;gap:16px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+.bar b{font-weight:500}
+.bar .v{font-weight:700}
+.trk{grid-column:1/-1;height:12px;border-radius:6px;background:#ffffff12;overflow:hidden}
+.trk i{display:block;height:100%;border-radius:6px;background:#8b8987}
+.trk i.g{background:var(--green)}
+.copyrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 8px}
+.copyrow h3{margin:0}
+.copy{height:36px;padding:0 14px;font-size:14px}
+
+.cls{display:grid;gap:6px}
+.cl{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,34%);gap:12px;align-items:center;background:var(--panel);border-radius:8px;padding:10px 12px}
+.cl .bd2{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 12px Roboto,sans-serif;color:#fff}
+.cl small{display:block;color:var(--ink3);font-size:13px}
+.rng{height:10px;border-radius:5px;background:#ffffff12;position:relative}
+.rng i{position:absolute;top:0;bottom:0;border-radius:5px}
+.formula{margin-top:14px;font-size:14px;color:var(--ink2)}
+
+.bps{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+.bpc h3{text-align:center}
+.bp{width:min(236px,40vw);aspect-ratio:412/915;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;box-shadow:0 0 0 6px #0c0c0b,0 0 0 7px #5a5652}
+.bp div{display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.15;color:var(--ink2);border-bottom:1px solid #ffffff12;padding:0 6px;overflow:hidden}
+.bp .k1{background:var(--ph)}.bp .k2{background:var(--bg)}.bp .k3{background:var(--panel)}
+.bp .bdk{background:repeating-conic-gradient(var(--light) 0 25%,var(--dark) 0 50%) 0 0/25% 25%}
+.bp .bdk span{background:#1c1b19e6;color:#fff;border-radius:6px;padding:3px 7px}
+
+.arch{display:grid;gap:8px}
+.lay{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:14px;align-items:center;background:var(--panel);border-radius:10px;padding:14px 16px}
+.lay>span{font:700 15px Montserrat,sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:var(--deep);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+.chips .g{border-color:var(--green-d);color:#cfe7b4}
+@media(max-width:600px){.lay{grid-template-columns:minmax(0,1fr)}}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+.tbl th,.tbl td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{color:var(--ink3);font-weight:500;font-size:14px}
+.tbl td:first-child{color:var(--ink2)}
+
+.phases{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.phase{background:var(--panel);border-radius:12px;padding:22px}
+.phase h3 span{display:block;font:500 14px Roboto,sans-serif;color:var(--green);margin-bottom:4px}
+.phase li{color:var(--ink2)}
+.phase .done{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--ink2)}
+
+.dec{display:grid;gap:2px;border-radius:12px;overflow:hidden}
+.dq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px 24px;background:var(--panel);padding:16px 18px}
+.dq>b{font-size:17px}
+.dq span{color:var(--ink2)}
+.dq em{font-style:normal;color:var(--green);font-weight:700}
+@media(max-width:700px){.dq{grid-template-columns:minmax(0,1fr)}}
+footer{padding:26px max(5vw,16px);background:var(--ph);color:var(--ink3);font-size:14px}
+
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--ink3)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav class="top" aria-label="Sections">
+  <a class="brand" href="#synthese"><img src="pieces/wN.png" alt="">Puzzles</a>
+  <a href="#ecrans">Écrans</a>
+  <a href="#niveau">Niveau</a>
+  <a href="#puzzles">Puzzles hors ligne</a>
+  <a href="#analyse">Analyse</a>
+  <a href="#pixel">Pixel 9 Pro XL</a>
+  <a href="#technique">Technique</a>
+  <a href="#plan">Plan</a>
+  <a href="#decisions">Décisions</a>
+</nav>
+
+<header class="band" id="synthese">
+  <div class="in hero" id="hero">
+    <div class="ht">
+      <h1>Puzzles d'échecs hors ligne&nbsp;: une PWA pour ton Pixel</h1>
+      <p class="lead">Je recommande une PWA statique, installée depuis Chrome sur ton Pixel&nbsp;: 100&nbsp;000 puzzles Lichess embarqués, un classement Glicko-2 qui choisit chaque puzzle à ta mesure, et Stockfish en WebAssembly pour analyser sans connexion. Après la première ouverture, plus rien ne passe par Internet.</p>
+    </div>
+    <div class="pw" id="pw">
+      <div class="phone" id="phone">
+        <div class="scr" id="scr">
+          <div class="sb"><span>14:32</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-label="Mode avion"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg><svg width="24" height="14" viewBox="0 0 24 14" aria-label="Batterie"><rect x=".5" y=".5" width="20" height="13" rx="3" fill="none" stroke="#fff" stroke-opacity=".6"/><rect x="2.5" y="2.5" width="13" height="9" rx="1.5" fill="#fff"/><rect x="21.5" y="4.5" width="2" height="5" rx="1" fill="#fff" fill-opacity=".6"/></svg></span></div>
+          <div class="ab" id="ab"></div>
+          <div id="top"></div>
+          <div class="bd" id="bd"><div class="sqs" id="sqs"></div><div class="pcs" id="pcs"></div><svg class="ar" id="ar" viewBox="0 0 8 8"></svg></div>
+          <div class="low" id="low"></div>
+          <div class="tb" id="tb"></div>
+          <div class="gb"><i></i></div>
+          <div class="toast" id="toast" role="status"></div>
+        </div>
+      </div>
+      <p class="pnote">Maquette jouable&nbsp;: touche ou fais glisser une pièce. Rate exprès puis touche Analyser pour comparer ton coup à la solution. Puzzle d'exemple construit pour la démo&nbsp;; évaluations calculées avec Stockfish&nbsp;19 (profondeur&nbsp;20) autour du coup clé.</p>
+    </div>
+    <div class="hd">
+      <div class="keys">
+        <div><span>Puzzles</span><span>Base Lichess (domaine public, CC0), ~100&nbsp;000 puzzles filtrés, rangés par tranches de 100 points.</span></div>
+        <div><span>Niveau</span><span>Glicko-2, départ à 1&nbsp;500. Chaque puzzle suivant est tiré à ±50 points de ton nouveau classement.</span></div>
+        <div><span>Analyse</span><span>Stockfish WebAssembly dans le téléphone&nbsp;: barre d'évaluation, meilleures lignes, variantes, ton coup comparé à la solution.</span></div>
+        <div><span>Hors ligne</span><span>Un service worker met tout en cache à l'installation&nbsp;; ta progression vit dans IndexedDB.</span></div>
+        <div><span>Look</span><span>La palette chess.com déjà posée dans chess-traits, tes sprites, l'échiquier vert et crème.</span></div>
+        <div><span>Taille</span><span>~12&nbsp;Mo en tout sur le téléphone, moteur compris.</span></div>
+      </div>
+      <p class="cta">Six décisions t'attendent <a href="#decisions">en bas de page</a>, avec mon choix par défaut pour chacune.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band alt" id="ecrans">
+  <div class="in">
+    <h2>Quatre écrans, une boucle courte</h2>
+    <p class="lead">Puzzle, verdict, analyse si tu veux comprendre, puzzle suivant&nbsp;: la même boucle que chess.com, avec tout ce qu'on touche en bas de l'écran.</p><p class="cta"><a href="https://claude.ai/artifact/5EwD9en2MeR8fdN94NiD86" target="_blank" rel="noopener">Voir les maquettes des 13&nbsp;écrans</a>, reliées entre elles comme dans l'appli.</p>
+    <div class="steps">
+      <div class="step"><h3><img src="pieces/wK.png" alt="">Accueil</h3><ul><li>Ton classement et sa courbe sur 30 jours</li><li>Gros bouton vert «&nbsp;Puzzle classé&nbsp;»</li><li>«&nbsp;Rejouer mes erreurs&nbsp;», non classé</li><li>Par thème&nbsp;: fourchette, clouage, mat en 2…</li><li>Repère «&nbsp;prêt hors ligne&nbsp;»</li></ul></div>
+      <div class="step"><h3><img src="pieces/wQ.png" alt="">Puzzle</h3><ul><li>Le coup adverse se joue tout seul, puis à toi</li><li>Échiquier pleine largeur, toucher ou glisser</li><li>Indice (la pièce, puis la flèche) et Solution</li><li>Classement du puzzle caché jusqu'à la fin</li></ul></div>
+      <div class="step"><h3><img src="pieces/wR.png" alt="">Verdict</h3><ul><li>Coche verte ou croix rouge sur la case jouée</li><li>Points gagnés ou perdus, tout de suite</li><li>Thèmes et classement du puzzle révélés</li><li>Réessayer (non classé), Analyser, Suivant</li></ul></div>
+      <div class="step"><h3><img src="pieces/wB.png" alt="">Analyse</h3><ul><li>Barre d'évaluation et ligne de Stockfish</li><li>Bouger librement les deux camps, variantes gardées</li><li>Ton coup contre la solution, avec la réponse adverse</li><li>Retour au puzzle d'un geste</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="niveau">
+  <div class="in">
+    <h2>Le niveau&nbsp;: Glicko-2, et chaque puzzle choisi à ta mesure</h2>
+    <p class="lead">Un Elo simple marcherait, mais Glicko-2 (celui de Lichess) ajoute une fiabilité, le RD&nbsp;: tant qu'elle est large, ton classement bouge vite, puis il se stabilise. Les puzzles Lichess ont déjà un classement Glicko-2 calculé sur des millions de parties&nbsp;: on le garde tel quel, seul le tien bouge.</p>
+    <div class="two">
+      <div>
+        <h3>Les règles que je propose</h3>
+        <ul class="rules">
+          <li><b>Départ.</b> 1&nbsp;500, ou le niveau que tu choisis. RD de 150 si tu choisis ton niveau, 350 si tu ne sais pas.</li>
+          <li><b>Une seule tentative compte.</b> La première erreur, un indice ou la solution&nbsp;: puzzle raté. Réessayer ensuite ne rapporte rien.</li>
+          <li><b>Puzzle suivant.</b> Cible = ton nouveau classement, plus un décalage si tu le veux (Facile −300, Normal 0, Difficile +300). On tire au hasard parmi les puzzles jamais vus à ±50 points, en élargissant si la tranche est épuisée.</li>
+          <li><b>RD plancher à 60.</b> Sans plancher, au bout de quelques centaines de puzzles le classement ne bougerait presque plus&nbsp;; avec, il suit ta forme.</li>
+          <li><b>Historique.</b> Chaque tentative est notée (puzzle, date, réussite, classement avant et après) pour la courbe et «&nbsp;Rejouer mes erreurs&nbsp;».</li>
+        </ul>
+      </div>
+      <div class="box calc">
+        <h3>Combien rapporte un puzzle&nbsp;?</h3>
+        <div class="frow">
+          <div class="f"><label for="cr">Ton classement</label><input type="number" id="cr" value="1500" min="400" max="3000" step="10" inputmode="numeric"></div>
+          <div class="f"><label for="rd">Fiabilité</label><select id="rd"><option value="350">Nouveau joueur (RD 350)</option><option value="150">Niveau choisi (RD 150)</option><option value="80" selected>Établi (RD 80)</option></select></div>
+        </div>
+        <div class="f"><label for="pr">Classement du puzzle&nbsp;: <b id="pv">1 480</b></label><input type="range" id="pr" min="600" max="2600" step="10" value="1480"></div>
+        <div class="out" aria-live="polite">
+          <div><b id="oE">53 %</b>chance de réussite attendue</div>
+          <div><b class="up" id="oW">+16</b>si tu réussis</div>
+          <div><b class="dn" id="oL">−18</b>si tu rates</div>
+        </div>
+      </div>
+    </div>
+    <div class="box" style="margin-top:28px">
+      <h3>Simulation&nbsp;: 60 puzzles enchaînés à partir de ces réglages</h3>
+      <p class="muted" style="margin:0">Chaque puzzle est tiré à ±50 points du classement du moment&nbsp;; la réussite dépend d'une force réelle que tu fixes. Points verts&nbsp;: réussis, rouges&nbsp;: ratés. En abscisse, le numéro du puzzle.</p>
+      <div class="ctl" style="margin-top:12px">
+        <div class="f"><label for="tr">Force réelle simulée&nbsp;: <b id="tv">1 800</b></label><input type="range" id="tr" min="800" max="2400" step="50" value="1800"></div>
+        <button class="btn" id="rerun" type="button">Relancer</button>
+      </div>
+      <svg id="sim" role="img" aria-label="Évolution simulée du classement sur 60 puzzles"></svg>
+      <p class="muted" id="simout" style="margin:6px 0 0"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="puzzles">
+  <div class="in">
+    <h2>Les puzzles&nbsp;: la base Lichess, embarquée dans l'appli</h2>
+    <p class="lead">Chess.com ne publie pas ses puzzles. Lichess publie les siens, plus de 5 millions, en licence CC0, donc réutilisables librement, chacun avec son classement, ses thèmes et sa solution. On en prépare une sélection une fois sur le PC, et l'appli l'emporte avec elle.</p>
+    <div class="two">
+      <div>
+        <h3>Préparation, une fois pour toutes</h3>
+        <ol class="rules">
+          <li>Télécharger <code>lichess_db_puzzle.csv.zst</code> sur <a href="https://database.lichess.org/#puzzles">database.lichess.org</a>.</li>
+          <li>Garder les puzzles fiables&nbsp;: RD ≤ 90, popularité ≥ 80, au moins 300 parties jouées.</li>
+          <li>Échantillonner par tranche de 100 points, de 400 à 2&nbsp;900&nbsp;: ~4&nbsp;000 puzzles par tranche, thèmes équilibrés.</li>
+          <li>Écrire un pack <code>.json.gz</code> par tranche et un petit index (tranches, effectifs, thèmes). Un script Python suffit, comme pour chess-traits.</li>
+          <li>Le service worker met tous les packs en cache à l'installation&nbsp;; l'appli les décompresse avec <code>DecompressionStream</code>, natif dans Chrome.</li>
+        </ol>
+        <div class="copyrow"><h3>Une ligne au format Lichess</h3><button class="btn copy" id="copy" type="button">Copier</button></div>
+        <pre id="csv">PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,GameUrl,OpeningTags
+demo1,2r3k1/pp3ppp/1q2b3/8/8/2N5/PPPQ1PPP/3R2K1 b - - 0 22,b6b2 d2d8 c8d8 d1d8,1480,75,,,backRankMate mate mateIn2 middlegame short sacrifice,,</pre>
+        <p class="muted">C'est le puzzle de la maquette, réécrit dans ce format. La FEN est la position <b>avant</b> le coup adverse&nbsp;: le premier coup de <code>Moves</code> se joue tout seul, puis toi et l'adversaire alternez. Au dernier coup, l'appli accepte tout coup qui fait mat, comme Lichess.</p>
+      </div>
+      <div>
+        <h3>Ce que l'appli garde sur le téléphone</h3>
+        <div class="bars" id="bars"></div>
+        <p class="muted" style="margin-top:14px">Estimations&nbsp;: ~100 octets par puzzle avant compression, ~40 après. À 20 puzzles par jour, une tranche de 4&nbsp;000 dure plus de six mois, et tu passes à la suivante en progressant.</p>
+        <h3 style="margin-top:26px">Ta progression, dans IndexedDB</h3>
+        <ul>
+          <li>Classement, RD et historique des tentatives</li>
+          <li>Puzzles déjà vus, pour ne jamais les resservir en classé</li>
+          <li>Réglages&nbsp;: difficulté, notation, sons</li>
+          <li>Évaluations Stockfish déjà calculées, par position</li>
+        </ul>
+        <p class="muted" style="margin-top:10px">L'appli demande un stockage persistant (<code>navigator.storage.persist()</code>, accordé d'office à une PWA installée) et propose un export/import JSON, car effacer les données de Chrome effacerait la progression.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="analyse">
+  <div class="in">
+    <h2>L'analyse&nbsp;: Stockfish dans le téléphone</h2>
+    <p class="lead">Stockfish tourne en WebAssembly dans un Web Worker&nbsp;: aucune connexion, et l'interface reste fluide pendant qu'il calcule. Je prends la version «&nbsp;lite&nbsp;» mono-thread (~7&nbsp;Mo)&nbsp;: la version multi-thread exige des en-têtes COOP/COEP que GitHub Pages ne sait pas envoyer, et une profondeur de 18 à 20 suffit largement pour des puzzles.</p>
+    <div class="two">
+      <div>
+        <h3>Version 1</h3>
+        <ul class="rules">
+          <li><b>Bouger librement</b> les pièces des deux camps, depuis n'importe quel moment du puzzle. Chaque essai devient une variante&nbsp;: rien n'est perdu, on revient en arrière d'un toucher.</li>
+          <li><b>Barre d'évaluation</b>, meilleur coup en flèche, et les 3 meilleures lignes (MultiPV&nbsp;3). Toucher une ligne la joue sur l'échiquier.</li>
+          <li><b>«&nbsp;Coups depuis cette position&nbsp;»</b>&nbsp;: ton coup, la solution et le choix de Stockfish côte à côte, chacun avec son évaluation et la réponse adverse. C'est ce qui montre <em>pourquoi</em> un coup est meilleur.</li>
+          <li><b>Classement des coups</b> à la chess.com, d'après la probabilité de gain perdue (échelle ci-contre).</li>
+          <li><b>Notation française</b> (R D T F C), réglable en anglaise.</li>
+        </ul>
+        <h3 style="margin-top:22px">Plus tard</h3>
+        <ul>
+          <li>Montrer la menace&nbsp;: on passe son tour et on regarde ce que l'adversaire jouerait</li>
+          <li>Flèches et cases dessinées au doigt (mode crayon)</li>
+          <li>Analyses sauvegardées, export FEN et PGN</li>
+        </ul>
+        <p class="muted" style="margin-top:14px">Réglage moteur&nbsp;: <code>go depth 20</code> avec arrêt à 3&nbsp;s, <code>stop</code> dès que tu changes de position, résultats gardés par FEN. Le temps réel est à mesurer sur le Pixel.</p>
+      </div>
+      <div>
+        <h3>Classer un coup</h3>
+        <div class="cls" id="cls"></div>
+        <p class="formula">Probabilité de gain = 50 + 50 × (2 / (1 + e<sup>−0,00368 × cp</sup>) − 1), la formule de Lichess. On compare celle d'avant et d'après le coup, du point de vue de celui qui joue. Les seuils sont les miens, réglables&nbsp;: chess.com ne publie pas les siens.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="pixel">
+  <div class="in">
+    <h2>Pensé pour le Pixel 9 Pro XL</h2>
+    <p class="lead">Je suppose que ton «&nbsp;Pixel 9 XL&nbsp;» est le Pixel 9 Pro XL&nbsp;: écran de 6,8″, 1&nbsp;344 × 2&nbsp;992 pixels, 120&nbsp;Hz, format allongé d'environ 20:9. Chrome le voit autour de 412 à 448 px CSS de large selon le réglage «&nbsp;Taille d'affichage&nbsp;» (<code>window.innerWidth</code> le dira)&nbsp;; la mise en page reste fluide de 360 à 480 px.</p>
+    <div class="two">
+      <div class="bps">
+        <div class="bpc"><h3>Puzzle</h3><div class="bp">
+          <div class="k1" style="flex:86">Barre d'état + en-tête · 86</div>
+          <div class="k2" style="flex:44">Classements · 44</div>
+          <div class="bdk" style="flex:412"><span>Échiquier 412 × 412</span></div>
+          <div class="k3" style="flex:275">Verdict, thèmes, puzzle suivant · 275</div>
+          <div class="k1" style="flex:98">Actions + gestes · 98</div>
+        </div></div>
+        <div class="bpc"><h3>Analyse</h3><div class="bp">
+          <div class="k1" style="flex:86">Barre d'état + en-tête · 86</div>
+          <div class="k3" style="flex:62">Éval + ligne Stockfish · 62</div>
+          <div class="bdk" style="flex:412"><span>Échiquier 412 × 412</span></div>
+          <div class="k1" style="flex:48">Coups · 48</div>
+          <div class="k2" style="flex:209">Coups comparés · 209</div>
+          <div class="k1" style="flex:98">Navigation + gestes · 98</div>
+        </div></div>
+      </div>
+      <div>
+        <p>L'échiquier prend toute la largeur&nbsp;: des cases d'environ 51 px, au-dessus des 48&nbsp;dp qu'Android recommande pour une cible tactile. Le format allongé laisse près de 280 px dessous, assez pour le verdict ou l'analyse sans jamais rétrécir l'échiquier.</p>
+        <ul class="rules">
+          <li><b>Zone du pouce.</b> Tout ce qu'on touche souvent est dans la barre du bas&nbsp;; en haut, seulement le retour et le classement.</li>
+          <li><b>Deux façons de jouer.</b> Toucher la pièce puis la case, ou glisser&nbsp;; les cases jouables sont marquées d'un point.</li>
+          <li><b>Bouton retour d'Android.</b> Analyse → Puzzle → Accueil via l'historique du navigateur, jamais de sortie par accident.</li>
+          <li><b>Plein écran.</b> Portrait verrouillé dans le manifeste, thème sombre, marges <code>safe-area</code> pour la barre de gestes.</li>
+          <li><b>Fluidité.</b> Animations de 150&nbsp;ms en <code>transform</code>, nettes à 120&nbsp;Hz, coupées si «&nbsp;Supprimer les animations&nbsp;» est activé.</li>
+          <li><b>Retours sensoriels.</b> Vibration courte sur une erreur, sons de coup libres de droits&nbsp;: ni le logo, ni les sons, ni les icônes de chess.com.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="technique">
+  <div class="in">
+    <h2>Architecture&nbsp;: un site statique qui n'a plus besoin du réseau</h2>
+    <p class="lead">Aucun serveur applicatif&nbsp;: l'hébergeur ne sert que des fichiers. Il faut une première visite en ligne pour installer l'appli depuis Chrome&nbsp;; ensuite tout part du cache, et les mises à jour arrivent quand le téléphone retrouve le réseau.</p>
+    <div class="arch">
+      <div class="lay"><span>Écrans</span><div class="chips"><span>Accueil</span><span>Puzzle</span><span>Verdict</span><span>Analyse</span><span>Statistiques</span><span>Réglages</span></div></div>
+      <div class="lay"><span>Logique</span><div class="chips"><span>Déroulé du puzzle</span><span>Glicko-2 + choix du suivant</span><span>Arbre de variantes</span><span class="g">chess.js&nbsp;: règles, SAN, FEN</span></div></div>
+      <div class="lay"><span>Calcul</span><div class="chips"><span class="g">Stockfish WASM dans un Web Worker (UCI, MultiPV 3)</span></div></div>
+      <div class="lay"><span>Hors ligne</span><div class="chips"><span class="g">Service worker (Workbox)</span><span>Packs de puzzles .json.gz</span><span>IndexedDB&nbsp;: progression et évaluations</span><span>Manifeste&nbsp;: icône, portrait, plein écran</span></div></div>
+    </div>
+    <div class="two" style="margin-top:30px">
+      <div>
+        <h3>La pile</h3>
+        <table class="tbl stack">
+          <thead><tr><th>Rôle</th><th>Choix</th><th>Licence</th></tr></thead>
+          <tbody>
+            <tr><td>Build</td><td>Vite + TypeScript, vite-plugin-pwa (Workbox)</td><td>MIT</td></tr>
+            <tr><td>Interface</td><td>TypeScript sans framework, en reprenant ta classe <code>Board</code> de chess-traits</td><td>ton code</td></tr>
+            <tr><td>Règles</td><td>chess.js</td><td>BSD-2</td></tr>
+            <tr><td>Moteur</td><td>Stockfish WASM lite mono-thread (paquet npm <code>stockfish</code>)</td><td>GPL-3</td></tr>
+            <tr><td>Stockage</td><td>IndexedDB via idb-keyval</td><td>Apache-2.0</td></tr>
+            <tr><td>Puzzles</td><td>Base Lichess</td><td>CC0</td></tr>
+            <tr><td>Hébergement</td><td>GitHub Pages ou Cloudflare Pages (HTTPS, obligatoire pour installer une PWA)</td><td>gratuit</td></tr>
+          </tbody>
+        </table>
+        <p class="muted" style="margin-top:12px">Stockfish est en GPL-3&nbsp;: rien à faire pour un usage personnel&nbsp;; si tu publies l'appli, son code doit l'être aussi.</p>
+      </div>
+      <div>
+        <h3>Ce que je reprends de chess-traits</h3>
+        <ul class="rules">
+          <li><b>La palette</b> de ton <code>style.css</code>&nbsp;: fond #312e2b, vert #81b64c, échiquier #ebecd0 / #739552, coup joué en #f5f682 / #b9ca43. C'est celle de cette page.</li>
+          <li><b>Les sprites</b> de <code>ui/pieces</code>, 150 × 150 px, nets sur des cases de 51 px même à la densité du Pixel.</li>
+          <li><b>La classe <code>Board</code></b>, qui gère déjà le glisser-déposer en pointer events, les flèches SVG et la promotion&nbsp;: plutôt que chessground (GPL, plus long à habiller en chess.com).</li>
+          <li><b>Ton Stockfish&nbsp;19</b> sur le PC, pour vérifier les puzzles au moment de préparer les packs.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="plan">
+  <div class="in">
+    <h2>Plan de réalisation en trois étapes</h2>
+    <p class="lead">Chaque étape se termine par une appli installée sur le Pixel et utilisable en mode avion.</p>
+    <div class="phases">
+      <div class="phase"><h3><span>Étape 1</span>Jouable hors ligne</h3><ul><li>Script de préparation des packs</li><li>Échiquier, chess.js, déroulé du puzzle, mats alternatifs</li><li>Glicko-2 et choix du puzzle suivant</li><li>Manifeste, service worker, icônes</li></ul><div class="done">Fini quand&nbsp;: tu enchaînes des puzzles classés en mode avion.</div></div>
+      <div class="phase"><h3><span>Étape 2</span>Analyse</h3><ul><li>Worker Stockfish, barre d'évaluation, 3 lignes</li><li>Arbre de variantes, navigation</li><li>Ton coup contre la solution</li><li>Classement des coups</li></ul><div class="done">Fini quand&nbsp;: après un raté, tu vois en deux touchers pourquoi ton coup ne marchait pas.</div></div>
+      <div class="phase"><h3><span>Étape 3</span>Confort</h3><ul><li>Statistiques et courbe de classement</li><li>Rejouer mes erreurs, filtres par thème</li><li>Sons, vibrations, réglages, notation</li><li>Export et import de la progression</li></ul><div class="done">Fini quand&nbsp;: l'appli remplace chess.com pour tes puzzles du quotidien.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="decisions">
+  <div class="in">
+    <h2>À toi de trancher</h2>
+    <p class="lead">Mes choix par défaut sont en vert&nbsp;; dis-moi ceux que tu changes et je démarre l'étape 1.</p>
+    <div class="dec">
+      <div class="dq"><b>Un indice compte-t-il comme un échec&nbsp;?</b><span><em>Oui.</em> Sinon on demanderait un indice dès qu'on hésite, et le classement perdrait son sens.</span></div>
+      <div class="dq"><b>Combien de puzzles embarquer&nbsp;?</b><span><em>100&nbsp;000 (~4&nbsp;Mo).</em> 20&nbsp;000 suffirait pour un niveau stable&nbsp;; 500&nbsp;000 ne coûte que ~20&nbsp;Mo si tu veux de la marge.</span></div>
+      <div class="dq"><b>Framework ou pas&nbsp;?</b><span><em>Pas de framework</em>, pour reprendre le code de chess-traits tel quel. Svelte si tu préfères des composants.</span></div>
+      <div class="dq"><b>Où héberger&nbsp;?</b><span><em>GitHub Pages</em> si le dépôt peut être public, Cloudflare Pages s'il doit rester privé (GitHub Pages sur dépôt privé est payant).</span></div>
+      <div class="dq"><b>Notation des coups&nbsp;?</b><span><em>Française</em> (Dd8+, Txd8), avec l'anglaise en option.</span></div>
+      <div class="dq"><b>Modes en plus (chrono, série sans faute)&nbsp;?</b><span><em>Plus tard</em>, après l'étape 3&nbsp;: ils réutilisent les mêmes packs.</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>Proposition rédigée le 17 décembre 2026. Le puzzle de la maquette est un exemple construit pour la démo&nbsp;; les tailles de fichiers sont des estimations.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const F='abcdefgh';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PZ={fen:'2r3k1/pp3ppp/1q2b3/8/8/2N5/PPPQ1PPP/3R2K1 b - - 0 22',moves:['b6b2','d2d8','c8d8','d1d8'],r:1480,rd:75,themes:['Mat du couloir','Mat en 2','Sacrifice']};
+const EV={"2r3k1/pp3ppp/1q2b3/8/8/2N5/PPPQ1PPP/3R2K1 b":{"k":"cp","v":69,"pv":["h7h6","d2c1","c8e8","h2h3","b6c6","d1d2"]},"2r3k1/pp3ppp/4b3/8/8/2N5/PqPQ1PPP/3R2K1 w":{"k":"mate","v":2,"pv":["d2d8","c8d8","d1d8"]},"2r3k1/pp3ppp/4b3/8/8/P1N5/1qPQ1PPP/3R2K1 b":{"k":"cp","v":-285,"pv":["h7h6","c3d5","b2a3","d5e3","a3c5","d1a1"]},"2r3k1/pp3ppp/4b3/8/8/2N2P2/PqPQ2PP/3R2K1 b":{"k":"cp","v":-548,"pv":["h7h6","c3e2","c8c2","d2d8","g8h7","e2f4"]},"2r3k1/pp3ppp/4b3/8/8/2N3P1/PqPQ1P1P/3R2K1 b":{"k":"cp","v":-140,"pv":["h7h6","c3d5","g8h8","d5e3","e6a2","d2a5"]},"2r3k1/pp3ppp/4b3/8/8/2N4P/PqPQ1PP1/3R2K1 b":{"k":"cp","v":-94,"pv":["h7h6","c3d5","e6d5","d2d5","c8c2","d5d8"]},"2r3k1/pp3ppp/4b3/8/P7/2N5/1qPQ1PPP/3R2K1 b":{"k":"cp","v":-187,"pv":["h7h6","c3d5","c8c2","d5e7","g8h7","d2d8"]},"2r3k1/pp3ppp/4b3/8/5P2/2N5/PqPQ2PP/3R2K1 b":{"k":"cp","v":-669,"pv":["h7h6","f4f5","e6f5","c3e2","c8c2","d2f4"]},"2r3k1/pp3ppp/4b3/8/6P1/2N5/PqPQ1P1P/3R2K1 b":{"k":"cp","v":-200,"pv":["b2b4","h2h3","g7g6","c3d5","b4d2","d1d2"]},"2r3k1/pp3ppp/4b3/8/7P/2N5/PqPQ1PP1/3R2K1 b":{"k":"cp","v":-94,"pv":["b2b4","c3e4","b4d2","d1d2","g8f8","a2a3"]},"2r3k1/pp3ppp/4b3/8/8/8/PqPQ1PPP/1N1R2K1 b":{"k":"cp","v":-497,"pv":["h7h6","a2a3","c8c2","d2f4","c2c8","h2h3"]},"2r3k1/pp3ppp/4b3/8/8/8/PqPQNPPP/3R2K1 b":{"k":"cp","v":-298,"pv":["h7h6","e2d4","b2a2","h2h4","e6d7","d4b3"]},"2r3k1/pp3ppp/4b3/8/N7/8/PqPQ1PPP/3R2K1 b":{"k":"cp","v":-188,"pv":["b2a3","a4c3","a3a5","c3e4","a5d2","d1d2"]},"2r3k1/pp3ppp/4b3/8/4N3/8/PqPQ1PPP/3R2K1 b":{"k":"cp","v":-311,"pv":["h7h6","a2a4","c8c2","d2d8","g8h7","d8d3"]},"2r3k1/pp3ppp/4b3/1N6/8/8/PqPQ1PPP/3R2K1 b":{"k":"cp","v":-734,"pv":["b2b5","d2d8","b5e8","d8a5","c8c2","h2h3"]},"2r3k1/pp3ppp/4b3/3N4/8/8/PqPQ1PPP/3R2K1 b":{"k":"cp","v":-33,"pv":["b2a3","d5e3","h7h6","d2d4","b7b5","h2h3"]},"2r3k1/pp3ppp/4b3/8/8/2N5/PqPQ1PPP/R5K1 b":{"k":"cp","v":-918,"pv":["b2a1","c3d1","e6f5","c2c4","a1b1","h2h3"]},"2r3k1/pp3ppp/4b3/8/8/2N5/PqPQ1PPP/1R4K1 b":{"k":"cp","v":-719,"pv":["b2c3","d2c3","c8c3","b1b7","c3c2","f2f3"]},"2r3k1/pp3ppp/4b3/8/8/2N5/PqPQ1PPP/2R3K1 b":{"k":"cp","v":-735,"pv":["b2c3","d2c3","c8c3","a2a4","b7b6","h2h4"]},"2r3k1/pp3ppp/4b3/8/8/2N5/PqPQ1PPP/4R1K1 b":{"k":"cp","v":-795,"pv":["b2c3","d2c3","c8c3","e1c1","b7b5","c1d1"]},"2r3k1/pp3ppp/4b3/8/8/2N5/PqPQ1PPP/5RK1 b":{"k":"cp","v":-788,"pv":["b2c3","f1d1","c3d2","d1d2","b7b5","h2h4"]},"2r3k1/pp3ppp/4b3/8/8/2N5/PqP2PPP/2QR2K1 b":{"k":"cp","v":-780,"pv":["b2c1","d1c1","c8c3","h2h4","b7b6","a2a4"]},"2r3k1/pp3ppp/4b3/8/8/2N5/PqP2PPP/3RQ1K1 b":{"k":"cp","v":-356,"pv":["b2c2","a2a3","h7h6","c3b5","c2c5","b5d4"]},"2r3k1/pp3ppp/4b3/8/8/2N5/PqP1QPPP/3R2K1 b":{"k":"cp","v":-749,"pv":["b2c3","h2h4","h7h6","e2e4","c3c6","e4c6"]},"2r3k1/pp3ppp/4b3/8/8/2NQ4/PqP2PPP/3R2K1 b":{"k":"cp","v":-292,"pv":["h7h6","c3d5","e6d5","d3d5","c8c2","d1f1"]},"2r3k1/pp3ppp/4b3/8/8/2N1Q3/PqP2PPP/3R2K1 b":{"k":"cp","v":-501,"pv":["h7h6","c3e2","b2c2","d1a1","c2b2","a1d1"]},"2r3k1/pp3ppp/4b3/8/3Q4/2N5/PqP2PPP/3R2K1 b":{"k":"cp","v":-558,"pv":["h7h6","c3e4","b2d4","d1d4","c8c2","h2h4"]},"2r3k1/pp3ppp/4b3/8/5Q2/2N5/PqP2PPP/3R2K1 b":{"k":"cp","v":-767,"pv":["b2c3","f4e4","e6a2","h2h4","a2e6","g2g3"]},"2r3k1/pp3ppp/4b3/3Q4/8/2N5/PqP2PPP/3R2K1 b":{"k":"cp","v":-950,"pv":["e6d5","c3d5","b2c2","d1f1","c8d8","d5e3"]},"2r3k1/pp3ppp/4b3/6Q1/8/2N5/PqP2PPP/3R2K1 b":{"k":"cp","v":-760,"pv":["h7h6","g5e3","b2c3","e3c3","c8c3","d1d2"]},"2r3k1/pp3ppp/3Qb3/8/8/2N5/PqP2PPP/3R2K1 b":{"k":"cp","v":-283,"pv":["h7h6","c3d5","e6d5","d6d5","c8c2","d1f1"]},"2r3k1/pp3ppp/4b2Q/8/8/2N5/PqP2PPP/3R2K1 b":{"k":"cp","v":-1114,"pv":["g7h6","c3e4","b2c2","e4f6","g8f8","d1f1"]},"2r3k1/pp1Q1ppp/4b3/8/8/2N5/PqP2PPP/3R2K1 b":{"k":"cp","v":-1052,"pv":["e6d7","d1d7","b2c3","g2g3","c3c2","h2h4"]},"2rQ2k1/pp3ppp/4b3/8/8/2N5/PqP2PPP/3R2K1 b":{"k":"mate","v":1,"pv":["c8d8","d1d8"]},"2r3k1/pp3ppp/4b3/8/8/2N5/PqPQ1PPP/3R1K2 b":{"k":"cp","v":-575,"pv":["h7h6","c3e4","b2a2","c2c3","a2c4","d2e2"]},"2r3k1/pp3ppp/4b3/8/8/2N5/PqPQ1PPP/3R3K b":{"k":"cp","v":-590,"pv":["h7h6","c3d5","c8c2","d5e7","g8h7","d2f4"]},"3r2k1/pp3ppp/4b3/8/8/2N5/PqP2PPP/3R2K1 w":{"k":"mate","v":1,"pv":["d1d8"]}};
+const CL={brill:['!!','#1baca6','Brillant','meilleur coup qui sacrifie du matériel',null],best:['★','#81b64c','Meilleur','le coup choisi par Stockfish',null],exc:['!','#96bc4b','Excellent','perte de moins de 2 %',[0,2]],good:['✓','#96af8b','Bon','2 à 5 %',[2,5]],inac:['?!','#f7c631','Imprécision','5 à 10 %',[5,10]],mist:['?','#ffa459','Erreur','10 à 20 %',[10,20]],miss:['×','#ff7769','Occasion manquée','plus de 20 %, un gain net laissé filer sans perdre',[20,30]],blun:['??','#fa412d','Gaffe','plus de 20 %, la position s’effondre',[20,30]]};
+const FRP={K:'R',Q:'D',R:'T',B:'F',N:'C'};
+const fr=s=>s.replace(/[KQRBN]/g,c=>FRP[c]);
+const nf=n=>Math.round(n).toLocaleString('fr-FR');
+const xy=sq=>[F.indexOf(sq[0]),8-sq[1]];
+const key=f=>f.split(' ').slice(0,2).join(' ');
+const IC={bulb:'M9 21h6v-1.6H9zM12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z',eye:'M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.2a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z',search:'M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',retry:'M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z',first:'M6 5h2.2v14H6zm3.4 7L18 5v14z',prev:'M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z',next:'M8.6 5.4 10 4l8 8-8 8-1.4-1.4 6.6-6.6z',check:'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z',cross:'M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z'};
+const ico=(k,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+
+function glicko(p,o,s,tau=.75){
+  const K=173.7178,mu=(p.r-1500)/K,ph=p.rd/K,mj=(o.r-1500)/K,pj=o.rd/K;
+  const g=1/Math.sqrt(1+3*pj*pj/(Math.PI*Math.PI));
+  const E=1/(1+Math.exp(-g*(mu-mj)));
+  const v=1/(g*g*E*(1-E)),d=v*g*(s-E),a=Math.log(p.sig*p.sig);
+  const f=x=>{const ex=Math.exp(x),t=ph*ph+v+ex;return ex*(d*d-ph*ph-v-ex)/(2*t*t)-(x-a)/(tau*tau)};
+  let A=a,B;
+  if(d*d>ph*ph+v)B=Math.log(d*d-ph*ph-v);else{let k=1;while(f(a-k*tau)<0&&k<50)k++;B=a-k*tau}
+  let fA=f(A),fB=f(B);
+  for(let i=0;i<80&&Math.abs(B-A)>1e-6;i++){const C=A+(A-B)*fA/(fB-fA),fC=f(C);if(fC*fB<=0){A=B;fA=fB}else fA/=2;B=C;fB=fC}
+  const sg=Math.exp(A/2),ps=Math.sqrt(ph*ph+sg*sg),p2=1/Math.sqrt(1/(ps*ps)+1/v),m2=mu+p2*p2*g*(s-E);
+  return {r:m2*K+1500,rd:Math.max(60,p2*K),sig:sg,E};
+}
+
+/* ---------- maquette : état ---------- */
+let me={r:1500,rd:80,sig:.06},S=null,drag=null;
+const bd=$('#bd'),sqs=$('#sqs'),pcs=$('#pcs'),ar=$('#ar');
+
+function evalOf(n){if(n.mate)return{k:'end',v:n.mover==='w'?1:-1,pv:[]};return EV[key(n.fen)]||null}
+function winW(e){if(e.k==='end'||e.k==='mate')return e.v>0?100:0;return 50+50*(2/(1+Math.exp(-0.00368208*e.v))-1)}
+function fmtE(e){if(!e)return'?';if(e.k==='end')return e.v>0?'1-0':'0-1';if(e.k==='mate')return(e.v>0?'M':'-M')+Math.abs(e.v);return(e.v>=0?'+':'−')+(Math.abs(e.v)/100).toFixed(1).replace('.',',')}
+const VAL={p:1,n:3,b:3,r:5,q:9,k:99};
+function cls(n){
+  const p=n.parent;if(!p)return null;const ep=evalOf(p),ec=evalOf(n);if(!ep||!ec)return null;
+  const side=x=>n.mover==='w'?winW(x):100-winW(x);const a=side(ep),b=side(ec),drop=a-b;
+  if(ep.pv&&ep.pv[0]===n.uci){const g=new Chess(n.fen),to=n.uci.slice(2,4),pc=g.get(to);const sac=pc&&VAL[pc.type]>=3&&VAL[pc.type]<99&&g.moves({verbose:true}).some(m=>m.to===to&&VAL[m.piece]<VAL[pc.type]);return sac?'brill':'best'}
+  if(drop<2)return'exc';if(drop<5)return'good';if(drop<10)return'inac';if(drop<20)return'mist';return a>=90&&b>=40?'miss':'blun';
+}
+function pvSan(fen,pv,n=6){const g=new Chess(fen);let no=+fen.split(' ')[5];const out=[];for(let i=0;i<Math.min(n,pv.length);i++){const u=pv[i],m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});if(!m)break;const s=fr(m.san);if(m.color==='w')out.push(no+'. '+s);else{out.push(i===0?no+'… '+s:s);no++}}return out.join(' ')}
+function label(n){const no=+n.parent.fen.split(' ')[5];return(n.mover==='w'?no+'. ':no+'… ')+fr(n.san)}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3000)}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+const G=()=>S.mode==='ana'?S.ag:S.g;
+const targetsOf=sq=>G().moves({square:sq,verbose:true});
+
+function newPuzzle(unrated){
+  S={g:new Chess(PZ.fen),i:0,st:'intro',mode:'pz',rated:!!unrated,unrated:!!unrated,res:null,delta:0,hint:0,badge:null,last:null,sel:null,wrong:null,tries:[],side:'w'};
+  draw();const tok=S;setTimeout(()=>{if(S!==tok)return;play(PZ.moves[0]);S.i=1;S.st='play';draw()},900);
+}
+function play(u){const m=S.g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});S.last=[m.from,m.to];S.anim={from:m.from,to:m.to};return m}
+function rate(s){if(S.rated)return;S.rated=true;S.res=s;const n=glicko(me,PZ,s);S.delta=Math.round(n.r)-Math.round(me.r);me={r:n.r,rd:n.rd,sig:n.sig}}
+function pzMove(from,to){
+  const g=S.g,prev=S.last,m=g.move({from,to,promotion:'q'});S.sel=null;if(!m){draw();return}
+  S.last=[from,to];S.anim={from,to};const u=m.from+m.to,last=S.i===PZ.moves.length-1;
+  if(u===PZ.moves[S.i].slice(0,4)||(last&&g.in_checkmate())){
+    S.badge={sq:to,ok:1};S.i++;S.hint=0;
+    if(S.i>=PZ.moves.length){S.st='solved';rate(1);buzz(15);draw();return}
+    S.st='wait';draw();const tok=S;
+    setTimeout(()=>{if(S!==tok)return;S.badge=null;play(PZ.moves[S.i]);S.i++;S.st='play';draw()},650);
+  }else{S.badge={sq:to,ok:0};S.wrong=m;S.prev=prev;S.tries.push({ply:S.i,uci:u});S.st='wrong';rate(0);buzz([40,60,40]);draw()}
+}
+function retry(){if(S.st!=='wrong')return;S.g.undo();S.last=S.prev;S.badge=null;S.wrong=null;S.st='play';draw()}
+function hint(){if(S.st!=='play')return;S.hint=Math.min(2,S.hint+1);rate(0);draw()}
+function solution(){
+  if(S.st!=='play'&&S.st!=='wrong')return;
+  if(S.st==='wrong'){S.g.undo();S.last=S.prev}
+  rate(0);S.badge=null;S.wrong=null;S.hint=0;S.st='auto';draw();const tok=S;
+  const step=()=>{if(S!==tok)return;if(S.i>=PZ.moves.length){S.st='shown';draw();return}play(PZ.moves[S.i]);S.i++;draw();setTimeout(step,750)};
+  setTimeout(step,350);
+}
+function mk(parent,uci,tag){
+  const g=new Chess(parent.fen),m=g.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'});if(!m)return null;
+  const n={fen:g.fen(),uci:m.from+m.to+(m.promotion||''),san:m.san,mover:m.color,parent,kids:[],mate:g.in_checkmate(),tag};parent.kids.push(n);return n;
+}
+function openAna(){
+  const root={fen:PZ.fen,uci:null,parent:null,kids:[]};let n=root;const main=[root];
+  PZ.moves.forEach((u,i)=>{n=mk(n,u,i?'solution':'adversaire');main.push(n)});
+  S.tries.forEach(t=>{const p=main[t.ply];if(p&&!p.kids.some(k=>k.uci===t.uci))mk(p,t.uci,'ton essai')});
+  S.root=root;S.mode='ana';goTo(main[1]);
+}
+function goTo(n,anim){if(!n)return;S.cur=n;S.ag=new Chess(n.fen);S.sel=null;if(anim&&n.uci)S.anim={from:n.uci.slice(0,2),to:n.uci.slice(2,4)};draw()}
+function anaMove(from,to){const ex=S.cur.kids.find(k=>k.uci.slice(0,4)===from+to);const n=ex||mk(S.cur,from+to,null);if(n)goTo(n,true);else{S.sel=null;draw()}}
+function tryMove(from,to){S.mode==='ana'?anaMove(from,to):pzMove(from,to)}
+function canMove(){return S.mode==='ana'||(S.st==='play'&&S.g.turn()===S.side)}
+
+/* ---------- maquette : dessin ---------- */
+function arrow(a,b,c){
+  const [x1,y1]=xy(a),[x2,y2]=xy(b),X1=x1+.5,Y1=y1+.5,X2=x2+.5,Y2=y2+.5,dx=X2-X1,dy=Y2-Y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy,py=ux;
+  const tx=X2-ux*.12,ty=Y2-uy*.12,bx=tx-ux*.42,by=ty-uy*.42,sx=X1+ux*.18,sy=Y1+uy*.18,w=.11,hw=.27;
+  const pts=[[sx+px*w,sy+py*w],[bx+px*w,by+py*w],[bx+px*hw,by+py*hw],[tx,ty],[bx-px*hw,by-py*hw],[bx-px*w,by-py*w],[sx-px*w,sy-py*w]];
+  return `<polygon points="${pts.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join(' ')}" fill="${c}"/>`;
+}
+function drawBoard(o){
+  const g=o.g;let q='',p='';
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+    const sq=F[x]+(8-y);let c='q '+((x+y)%2?'d':'l');
+    if((o.last&&o.last.includes(sq))||o.sel===sq)c+=' h';if(o.bad===sq)c+=' x';if(o.hint===sq)c+=' hint';
+    q+=`<div class="${c}">${x===0?`<span class="r">${8-y}</span>`:''}${y===7?`<span class="f">${F[x]}</span>`:''}</div>`;
+    const pc=g.get(sq);
+    if(pc)p+=`<img class="pc" data-sq="${sq}" src="pieces/${pc.color}${pc.type.toUpperCase()}.png" alt="" draggable="false" style="transform:translate(${x*100}%,${y*100}%)">`;
+  }
+  (o.targets||[]).forEach(m=>{const [x,y]=xy(m.to);p+=`<i class="dot${m.captured?' cap':''}" style="left:${x*12.5}%;top:${y*12.5}%"></i>`});
+  if(o.badge){const [x,y]=xy(o.badge.sq);p+=`<b class="bdg${x===7?' e':''}" style="left:${(x+1)*12.5}%;top:${y*12.5}%;background:${o.badge.c}">${o.badge.t}</b>`}
+  sqs.innerHTML=q;pcs.innerHTML=p;ar.innerHTML=(o.arrows||[]).map(a=>arrow(...a)).join('');
+  const an=S.anim;S.anim=null;
+  if(an&&!reduce){const el=pcs.querySelector(`[data-sq="${an.to}"]`);if(el){const [fx,fy]=xy(an.from),[tx,ty]=xy(an.to);el.style.transition='none';el.style.transform=`translate(${fx*100}%,${fy*100}%)`;el.getBoundingClientRect();el.style.transition='';el.style.transform=`translate(${tx*100}%,${ty*100}%)`}}
+}
+const dl=d=>`<b class="${d>=0?'up':'dn'}">${d>=0?'+':'−'}${Math.abs(d)}</b>`;
+const card=(i,t,s)=>`<div class="card">${i}<div><div class="ct">${t}</div><div class="cs">${s}</div></div></div>`;
+const kIco=c=>`<span class="ico ${c}"><img src="pieces/${c}K.png" alt=""></span>`;
+const okI=`<span class="ico ok">${ico('check',30)}</span>`,badI=`<span class="ico bad">${ico('cross',30)}</span>`,eyeI=`<span class="ico sh">${ico('eye',28)}</span>`;
+const Bt=(a,i,l,dis)=>`<button type="button" data-a="${a}"${dis?' disabled':''}>${ico(i)}<span>${l}</span></button>`;
+const Go=(a,l,dis)=>`<button type="button" class="go" data-a="${a}"${dis?' disabled':''}>${l}</button>`;
+const pill=()=>`<span class="pill"><img src="pieces/wN.png" alt="">${nf(me.r)}</span>`;
+
+function draw(){S.mode==='ana'?drawAna():drawPz()}
+function drawPz(){
+  const st=S.st,end=st==='solved'||st==='shown',exp=PZ.moves[S.i]||'';
+  $('#ab').innerHTML=`<button type="button" class="bk" disabled aria-label="Retour">${ico('prev')}</button><h4>Puzzles</h4>${pill()}`;
+  $('#top').innerHTML=`<div class="meta"><span>Ton classement<b>${nf(me.r)}</b> ${S.rated&&!S.unrated&&S.res!==null?dl(S.delta):''}</span><span>Puzzle<b>${end||S.res!==null||S.unrated?nf(PZ.r):'?'}</b></span></div>`;
+  drawBoard({g:S.g,last:S.last,sel:S.sel,targets:S.sel?targetsOf(S.sel):[],bad:st==='wrong'?S.wrong.to:null,hint:st==='play'&&S.hint>=1?exp.slice(0,2):null,
+    badge:S.badge?(S.badge.ok?{sq:S.badge.sq,c:'#81b64c',t:'✓'}:{sq:S.badge.sq,c:'#e02828',t:'✕'}):null,
+    arrows:st==='play'&&S.hint>=2?[[exp.slice(0,2),exp.slice(2,4),'#ffaa00d8']]:[]});
+  const sol=pvSan(new Chess(PZ.fen).fen(),PZ.moves).replace(/^\S+ \S+ /,'');
+  let h='';
+  if(st==='intro')h=card(kIco('b'),'Les Noirs jouent…','Regarde bien le coup adverse&nbsp;: il crée l’occasion.');
+  else if(st==='play')h=card(kIco('w'),'À toi de jouer','Les Blancs jouent&nbsp;: trouve le meilleur coup.')+(S.hint?`<p class="tip">${S.hint===1?'Indice&nbsp;: joue la pièce entourée.':'Indice&nbsp;: la flèche montre le coup.'} Le puzzle compte comme raté.</p>`:'')+(S.unrated?'<p class="tip">Rejeu non classé.</p>':'');
+  else if(st==='wait')h=card(okI,'Bon coup&nbsp;!','Continue, l’adversaire répond…');
+  else if(st==='wrong')h=card(badI,'Ce n’est pas ça',`${fr(S.wrong.san)} ne fonctionne pas.${S.res===0&&!S.unrated?' Classement '+dl(S.delta)+'.':''} Réessaie, regarde la solution ou analyse.`);
+  else if(st==='auto')h=card(eyeI,'Solution','Les coups se jouent…');
+  else if(st==='solved')h=S.res===1&&!S.unrated?card(okI,'Puzzle résolu&nbsp;!',`${dl(S.delta)} au classement.`):card(okI,'Résolu',S.unrated?'Rejeu non classé.':'Après une erreur ou un indice&nbsp;: le classement avait déjà été ajusté.');
+  else if(st==='shown')h=card(eyeI,'Solution',sol);
+  if(end)h+=`<div class="card" style="display:block"><div class="cs">Puzzle <b style="color:#fff">${nf(PZ.r)}</b> · prochain puzzle visé à <b style="color:#fff">${nf(me.r)} ± 50</b></div><div class="tags">${PZ.themes.map(t=>`<span>${t}</span>`).join('')}</div></div>`;
+  $('#low').innerHTML=`<div class="st">${h}</div>`;
+  const busy=st==='intro'||st==='wait'||st==='auto';
+  $('#tb').innerHTML=end?Bt('replay','retry','Rejouer')+Bt('sol','eye','Solution',1)+Bt('ana','search','Analyser')+Go('next','Suivant')
+    :st==='wrong'?Bt('hint','bulb','Indice',1)+Bt('sol','eye','Solution')+Bt('ana','search','Analyser')+Go('retry','Réessayer')
+    :Bt('hint','bulb','Indice',busy||S.hint>=2)+Bt('sol','eye','Solution',busy)+Bt('ana','search','Analyser',1)+Go('next','Suivant',1);
+}
+function drawAna(){
+  const c=S.cur,ev=evalOf(c),w=ev?winW(ev):50,best=ev&&ev.pv&&ev.pv[0],k=cls(c);
+  $('#ab').innerHTML=`<button type="button" class="bk" data-a="back" aria-label="Retour au puzzle">${ico('prev')}</button><h4>Analyse</h4>${pill()}`;
+  $('#top').innerHTML=`<div class="ez"><div class="eb${ev?'':' unk'}"><i style="width:${w}%"></i><b class="${w>=50?'':'r'}">${fmtE(ev)}</b></div><button type="button" class="el" data-a="pv">${ev?`<span class="ev ${w>=50?'':'b'}">${fmtE(ev)}</span><span class="pv">${ev.k==='end'?'Échec et mat, les Blancs gagnent':pvSan(c.fen,ev.pv,6)}</span>`:'<span class="ev u">?</span><span class="pv">Hors démo&nbsp;: dans l’appli, Stockfish évalue ici en direct</span>'}</button></div>`;
+  drawBoard({g:S.ag,last:c.uci?[c.uci.slice(0,2),c.uci.slice(2,4)]:null,sel:S.sel,targets:S.sel?targetsOf(S.sel):[],badge:k?{sq:c.uci.slice(2,4),c:CL[k][1],t:CL[k][0]}:null,arrows:best?[[best.slice(0,2),best.slice(2,4),'#ffaa00b8']]:[]});
+  const path=[];for(let n=c;n.parent;n=n.parent)path.unshift(n);
+  const fut=[];for(let n=c.kids[0];n;n=n.kids[0])fut.push(n);
+  S.chips=[...path,...fut];
+  const mv=S.chips.map((n,i)=>{const no=+n.parent.fen.split(' ')[5],lab=n.mover==='w'?no+'.':(i===0||S.chips[i-1].mover!=='w'?no+'…':''),q=cls(n);
+    return `<button type="button" data-n="${i}" class="${n===c?'cur':''}${i>=path.length?' fut':''}">${lab?`<span class="n">${lab}</span>`:''}${q?`<i class="mb" style="background:${CL[q][1]}">${CL[q][0]}</i>`:''}${fr(n.san)}</button>`}).join('');
+  const rows=c.kids.map(n=>({n}));if(best&&!c.kids.some(n=>n.uci===best))rows.push({u:best});
+  const info=rows.map(r=>{
+    let san,e,q,tag,fen,mover;
+    if(r.n){san=label(r.n);e=evalOf(r.n);q=cls(r.n);tag=r.n.tag;fen=r.n.fen;mover=r.n.mover}
+    else{const g=new Chess(c.fen),m=g.move({from:r.u.slice(0,2),to:r.u.slice(2,4),promotion:'q'});fen=g.fen();mover=m.color;san=(m.color==='w'?fen.split(' ')[5]+'. ':(+fen.split(' ')[5]-1)+'… ')+fr(m.san);e=EV[key(fen)]||(g.in_checkmate()?{k:'end',v:m.color==='w'?1:-1}:null);q='best';tag='Stockfish'}
+    const sc=e?(mover==='w'?winW(e):100-winW(e)):-1;return{r,san,e,q,tag,fen,sc};
+  }).sort((a,b)=>b.sc-a.sc);
+  S.rows=info.map(x=>x.r);
+  const rh=info.map((x,i)=>{const ww=x.e?winW(x.e):50;const why=x.e&&x.e.pv&&x.e.pv.length?'puis '+pvSan(x.fen,x.e.pv,3):x.e&&x.e.k==='end'?'échec et mat':'';
+    return `<button type="button" class="row" data-r="${i}">${x.q?`<i class="mb" style="background:${CL[x.q][1]};width:22px;height:22px;font-size:11px">${CL[x.q][0]}</i>`:'<i class="mb" style="background:#55524f;width:22px;height:22px"></i>'}<span class="san">${x.san}</span><span class="ev ${x.e?(ww>=50?'':'b'):'u'}">${fmtE(x.e)}</span><span class="why">${why}</span>${x.tag?`<span class="tag">${x.tag}</span>`:''}</button>`}).join('');
+  $('#low').innerHTML=`<div class="mv" id="mv">${mv}</div><div class="cp"><h5>Coups depuis cette position</h5>${rh||'<p>Déplace une pièce pour explorer&nbsp;: chaque coup s’ajoute ici avec son évaluation.</p>'}<p>${ev?'Touche un coup pour le voir sur l’échiquier.':'Dans la démo, les évaluations couvrent la position du puzzle et tous les premiers coups blancs.'}</p></div>`;
+  const m=$('#mv'),cur=m.querySelector('.cur');if(cur)m.scrollLeft=cur.offsetLeft-m.clientWidth/2+cur.offsetWidth/2;
+  $('#tb').innerHTML=Bt('first','first','Début',!c.parent)+Bt('prev','prev','Préc.',!c.parent)+Bt('nxt','next','Suiv.',!c.kids.length)+Go('next','Suivant');
+}
+
+/* ---------- maquette : entrées ---------- */
+function sqAt(e){const r=bd.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*8),y=Math.floor((e.clientY-r.top)/r.height*8);return x<0||x>7||y<0||y>7?null:F[x]+(8-y)}
+function place(e){const r=bd.getBoundingClientRect();drag.gh.style.left=((e.clientX-r.left)/r.width*100-6.25)+'%';drag.gh.style.top=((e.clientY-r.top)/r.height*100-6.25)+'%'}
+function endDrag(){if(!drag)return;drag.gh.remove();drag.img&&drag.img.classList.remove('dim');drag=null}
+bd.addEventListener('pointerdown',e=>{
+  if(!S||e.button>0)return;const sq=sqAt(e);if(!sq||!canMove())return;const g=G();
+  if(S.sel&&S.sel!==sq&&targetsOf(S.sel).some(m=>m.to===sq)){tryMove(S.sel,sq);return}
+  const pc=g.get(sq);
+  if(pc&&pc.color===g.turn()){
+    const was=S.sel===sq;S.sel=sq;draw();
+    const img=pcs.querySelector(`[data-sq="${sq}"]`);if(!img)return;
+    try{bd.setPointerCapture(e.pointerId)}catch(x){}
+    const gh=img.cloneNode();gh.className='pc ghost';gh.style.transform='';bd.append(gh);img.classList.add('dim');
+    drag={from:sq,gh,img,was,x:e.clientX,y:e.clientY,moved:false};place(e);
+  }else{S.sel=null;draw()}
+});
+bd.addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true;place(e)});
+bd.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;endDrag();const sq=sqAt(e);
+  if(sq&&sq!==d.from&&d.moved)tryMove(d.from,sq);else if(d.was&&!d.moved){S.sel=null;draw()}});
+bd.addEventListener('pointercancel',endDrag);
+$('#scr').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled||!S)return;
+  if(b.dataset.n!==undefined){goTo(S.chips[+b.dataset.n]);return}
+  if(b.dataset.r!==undefined){const r=S.rows[+b.dataset.r];r.n?goTo(r.n,true):anaMove(r.u.slice(0,2),r.u.slice(2,4));return}
+  const a=b.dataset.a;
+  if(a==='hint')hint();else if(a==='sol')solution();else if(a==='retry')retry();else if(a==='ana')openAna();
+  else if(a==='replay')newPuzzle(true);
+  else if(a==='next'){newPuzzle(false);toast(`Démo&nbsp;: un seul puzzle, il recommence. Dans l’appli, le suivant serait tiré vers ${nf(me.r)} ± 50.`.replace(/&nbsp;/g,' '))}
+  else if(a==='back'){S.mode='pz';S.sel=null;draw()}
+  else if(a==='first')goTo(S.root);else if(a==='prev')goTo(S.cur.parent);else if(a==='nxt')goTo(S.cur.kids[0],true);
+  else if(a==='pv'){const ev=evalOf(S.cur);if(ev&&ev.pv&&ev.pv[0])anaMove(ev.pv[0].slice(0,2),ev.pv[0].slice(2,4))}
+});
+
+/* ---------- mise à l'échelle du téléphone ---------- */
+const pw=$('#pw'),hero=$('#hero');
+const fit=()=>{const W=hero.clientWidth,wide=innerWidth>=900,av=wide?Math.min(436,W*.46):W;const s=Math.max(.5,Math.min(1,(av-24)/412,Math.max(.62,(innerHeight-60)/915)));pw.style.setProperty('--s',s.toFixed(4))};
+const heroRO=new ResizeObserver(fit);heroRO.observe(hero);
+
+/* ---------- document : calculateur, simulation, barres ---------- */
+const cr=$('#cr'),pr=$('#pr'),rdS=$('#rd'),tr=$('#tr');
+function calc(){const r=+cr.value||1500,m={r,rd:+rdS.value,sig:.06},o={r:+pr.value,rd:75},w=glicko(m,o,1),l=glicko(m,o,0);
+  $('#pv').textContent=nf(o.r);$('#oE').textContent=Math.round(w.E*100)+' %';$('#oW').textContent='+'+Math.round(w.r-r);$('#oL').textContent='−'+Math.round(r-l.r)}
+function mul(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let seed=11,SIM=null;
+function sim(){const T=+tr.value;$('#tv').textContent=nf(T);let m={r:+cr.value||1500,rd:+rdS.value,sig:.06};const rnd=mul(seed),pts=[m.r],ok=[];
+  for(let i=0;i<60;i++){const p=Math.round(m.r+rnd()*100-50),pr2=1/(1+10**((p-T)/400)),s=rnd()<pr2?1:0;m=glicko(m,{r:p,rd:75},s);pts.push(m.r);ok.push(s)}
+  SIM={pts,ok,T};drawSim()}
+function drawSim(){
+  const svg=$('#sim'),W=svg.clientWidth||600,H=260,L=50,R=12,Tp=22,Bo=28,{pts,ok,T}=SIM;
+  const lo=Math.min(...pts,T)-40,hi=Math.max(...pts,T)+40,X=i=>L+(W-L-R)*i/60,Y=v=>Tp+(H-Tp-Bo)*(hi-v)/(hi-lo),step=hi-lo>700?200:100;
+  let g='';for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ffffff16"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${nf(v)}</text>`;
+  const ly=Y(T)<Tp+16?Y(T)+18:Y(T)-8;
+  g+=`<line x1="${L}" x2="${W-R}" y1="${Y(T)}" y2="${Y(T)}" stroke="#81b64c" stroke-width="2" stroke-dasharray="6 5"/><text class="g" x="${W-R}" y="${ly}" text-anchor="end">force réelle ${nf(T)}</text>`;
+  g+=`<polyline fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" points="${pts.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`;
+  g+=ok.map((s,i)=>`<circle cx="${X(i+1).toFixed(1)}" cy="${Y(pts[i+1]).toFixed(1)}" r="3.6" fill="${s?'#81b64c':'#f05a4f'}"/>`).join('');
+  g+=[0,20,40,60].map(i=>`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${i}</text>`).join('');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+  $('#simout').textContent=`Après 60 puzzles : ${nf(pts[60])}, à ${Math.abs(Math.round(pts[60]-T))} points de la force réelle, avec ${ok.filter(Boolean).length} réussites sur 60.`;
+}
+const simRO=new ResizeObserver(()=>{if(SIM)drawSim()});simRO.observe($('#sim'));
+[cr,pr,rdS].forEach(e=>e.addEventListener('input',()=>{calc();sim()}));
+tr.addEventListener('input',sim);
+$('#rerun').addEventListener('click',()=>{seed++;sim()});
+$('#copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('#csv').textContent);b.textContent='Copié'}catch(x){b.textContent='Copie refusée'}setTimeout(()=>b.textContent='Copier',1800)});
+
+$('#bars').innerHTML=[['Interface + règles (chess.js)',0.3,'≈ 0,3 Mo',0],['Stockfish WASM « lite »',7,'≈ 7 Mo',0],['100 000 puzzles, recommandé',4,'≈ 4 Mo',1],['500 000 puzzles',20,'≈ 20 Mo',0],['20 000 puzzles',0.8,'≈ 0,8 Mo',0]]
+  .map(([l,v,t,g])=>`<div class="bar"><b>${l}</b><span class="v">${t}</span><div class="trk"><i class="${g?'g':''}" style="width:${Math.max(1.5,v/20*100)}%"></i></div></div>`).join('');
+$('#cls').innerHTML=Object.values(CL).map(([s,c,n,d,r])=>`<div class="cl"><span class="bd2" style="background:${c}">${s}</span><span><b>${n}</b><small>${d}</small></span><span class="rng">${r?`<i style="left:${r[0]/30*100}%;width:${(r[1]-r[0])/30*100}%;background:${c}"></i>`:''}</span></div>`).join('');
+
+/* ---------- démarrage + conservation de l'état entre versions ---------- */
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({f:{cr:cr.value,pr:pr.value,rd:rdS.value,tr:tr.value},me}));
+const boot=d=>{
+  if(d&&d.f)for(const k in d.f){const e=$('#'+k);if(e&&d.f[k]!=null)e.value=d.f[k]}
+  if(d&&d.me&&isFinite(d.me.r))me=d.me;
+  fit();calc();sim();
+  if(window.Chess)newPuzzle(false);else $('#low').innerHTML='<div class="st"><div class="card"><div class="cs">La bibliothèque chess.js n’a pas pu se charger&nbsp;: la maquette a besoin du réseau pour la récupérer.</div></div></div>';
+};
+if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>
