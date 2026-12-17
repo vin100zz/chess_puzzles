@@ -47,6 +47,26 @@ export function checkSq(c: Chess): number | null {
 
 export const uciSquares = (u: string): [number, number] => [sqIndex(u.slice(0, 2)), sqIndex(u.slice(2, 4))];
 
+const ANIM_MS = 300;
+const ANIM_EASE = 'cubic-bezier(.4, 0, .2, 1)';
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+interface Anim { moves: [number, number][]; gone: { sq: number; p: string } | null; t0: number }
+
+/** Pièces qui glissent (la tour aussi pour un roque) et pièce prise qui s'efface (prise en passant comprise). */
+function planAnim(prev: string[], from: number, to: number): Omit<Anim, 't0'> {
+  const p = prev[from].toLowerCase();
+  const moves: [number, number][] = [[from, to]];
+  let gone: Anim['gone'] = prev[to] ? { sq: to, p: prev[to] } : null;
+  const df = (to & 7) - (from & 7);
+  if (p === 'k' && Math.abs(df) === 2) moves.push(df > 0 ? [from + 3, from + 1] : [from - 4, from - 1]);
+  if (p === 'p' && df !== 0 && !prev[to]) {
+    const ep = (from & ~7) | (to & 7);
+    if (prev[ep]) gone = { sq: ep, p: prev[ep] };
+  }
+  return { moves, gone };
+}
+
 export class Board {
   readonly root: HTMLElement;
   private el: HTMLElement;
@@ -57,6 +77,7 @@ export class Board {
   private board: string[] = Array(64).fill('');
   private selected: number | null = null;
   private drag: { from: number; ghost: HTMLElement; hover: number | null } | null = null;
+  private anim: Anim | null = null;
   onMove: ((uci: string) => void) | null = null;
   private off: (() => void)[] = [];
 
@@ -85,11 +106,13 @@ export class Board {
     const prev = this.board;
     this.s = { ...this.s, last: null, check: null, legal: [], interactive: false, arrows: [], ring: null, red: null, badge: null, ...s };
     this.board = parsePlacement(this.s.fen);
+    // Même position (simple redessin) : l'animation en cours continue ; sinon elle s'arrête.
+    if (this.board.join() !== prev.join()) this.anim = null;
+    if (animate && settings.anim && !reducedMotion() && prev[animate[0]]) this.anim = { ...planAnim(prev, animate[0], animate[1]), t0: performance.now() };
     this.selected = null;
     this.cancelDrag();
     this.promo.classList.add('hidden');
     this.render();
-    if (animate && settings.anim && prev[animate[0]]) this.animate(animate[0], animate[1]);
   }
 
   /** Met à jour flèches et pastille sans toucher au reste (analyse en direct). */
@@ -152,6 +175,7 @@ export class Board {
       h += `<div class="${c.join(' ')}" data-sq="${sq}">${inner}</div>`;
     }
     this.el.innerHTML = h;
+    this.playAnim();
     this.drawArrows();
     this.drawBadge();
   }
@@ -191,12 +215,32 @@ export class Board {
 
   private cell(sq: number) { return this.el.querySelector<HTMLElement>(`[data-sq="${sq}"]`); }
 
-  private animate(from: number, to: number) {
-    const a = this.cell(from); const b = this.cell(to);
-    const img = b?.querySelector<HTMLElement>('.pc');
-    if (!a || !b || !img) return;
-    const ra = a.getBoundingClientRect(); const rb = b.getBoundingClientRect();
-    img.animate([{ transform: `translate(${ra.left - rb.left}px, ${ra.top - rb.top}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  /** (Re)lance l'animation du dernier coup là où elle en est : un redessin pendant le glissement ne la coupe pas. */
+  private playAnim() {
+    const a = this.anim;
+    if (!a) return;
+    const t = performance.now() - a.t0;
+    if (t >= ANIM_MS) { this.anim = null; return; }
+    const opts: KeyframeAnimationOptions = { duration: ANIM_MS, easing: ANIM_EASE, delay: -t };
+    if (a.gone) {
+      const cell = this.cell(a.gone.sq);
+      if (cell) {
+        cell.insertAdjacentHTML('beforeend', pieceImg(a.gone.p));
+        const img = cell.lastElementChild as HTMLElement;
+        img.classList.add('gone');
+        img.animate([{ opacity: 1 }, { opacity: 0 }], { ...opts, easing: 'ease-in', fill: 'forwards' }).onfinish = () => img.remove();
+      }
+    }
+    for (const [from, to] of a.moves) {
+      const img = this.cell(to)?.querySelector<HTMLElement>('.pc:not(.gone)');
+      if (!img) continue;
+      const [fx, fy] = this.xy(from); const [tx, ty] = this.xy(to);
+      // translate en % de la pièce (= une case) ; z-index pour passer au-dessus des autres pièces.
+      img.animate([
+        { transform: `translate(${(fx - tx) * 100}%, ${(fy - ty) * 100}%)`, zIndex: 4 },
+        { transform: 'none', zIndex: 4 },
+      ], opts);
+    }
   }
 
   private sqAt(x: number, y: number) {
@@ -274,6 +318,7 @@ export class Board {
     b[t] = u[4] ? (p === p.toUpperCase() ? u[4].toUpperCase() : u[4]) : p;
     b[f] = '';
     this.board = b;
+    this.anim = null;
     this.s = { ...this.s, last: [f, t], check: null, legal: [], interactive: false, arrows: [], ring: null, badge: null };
     this.render();
     this.onMove?.(u);
