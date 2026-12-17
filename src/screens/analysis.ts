@@ -33,6 +33,9 @@ let gen = 0;
 let live: Analysis | null = null;
 let raf = 0;
 
+/** Marque d'une qualité : ✓ et × en icônes SVG (comme les cartes de résultat), les autres en symbole. */
+const mark = (q: Quality) => q.key === 'good' ? icon('check', 24, '#fff', 2.8) : q.key === 'miss' ? icon('x', 24, '#fff', 2.8) : q.sym;
+
 const DEEP = 18;
 const QUICK = 12;
 
@@ -165,7 +168,7 @@ function drawBoard(anim: [number, number] | null = null) {
     legal: legalUci(c),
     interactive: true,
     arrows: best ? [{ from: sqIndex(best.slice(0, 2)), to: sqIndex(best.slice(2, 4)), color: 'rgba(255,170,0,.8)' }] : [],
-    badge: q && cur.uci ? { sq: sqIndex(cur.uci.slice(2, 4)), text: q.sym, color: q.color } : null,
+    badge: q && cur.uci ? { sq: sqIndex(cur.uci.slice(2, 4)), html: mark(q), color: q.color } : null,
   }, anim);
 }
 
@@ -251,7 +254,7 @@ function chip(n: Node, first: boolean, on: boolean, dim: boolean) {
   const q = quality(n);
   const side = n.parent!.fen.split(' ')[1];
   const num = side === 'w' ? moveNo(n.parent!.fen) : first ? moveNo(n.parent!.fen) : '';
-  return `<button type="button" class="mv${on ? ' on' : ''}${dim ? ' dim' : ''}" data-id="${n.id}">${num ? `<span class="no">${num}</span>` : ''}${q ? `<span class="q" style="background:${q.color}">${q.sym}</span>` : ''}${esc(sanFr(n.san || ''))}</button>`;
+  return `<button type="button" class="mv${on ? ' on' : ''}${dim ? ' dim' : ''}" data-id="${n.id}">${num ? `<span class="no">${num}</span>` : ''}${q ? `<span class="q" style="background:${q.color}">${mark(q)}</span>` : ''}${esc(sanFr(n.san || ''))}</button>`;
 }
 
 function drawStrip() {
@@ -283,7 +286,7 @@ function drawCompare() {
     const ev = n.eval ? fmtScore(n.eval) : '…';
     const white = n.eval ? winWhite(n.eval) >= 50 : true;
     rows.push(`<button type="button" class="cmp" data-id="${n.id}">
-      <span class="q" style="background:${q ? q.color : '#55524f'}">${q ? q.sym : '·'}</span>
+      <span class="q" style="background:${q ? q.color : '#55524f'}">${q ? mark(q) : '·'}</span>
       <b>${esc(moveNo(cur.fen))} ${esc(sanFr(n.san || ''))}</b>
       <span class="sc ${white ? 'white' : 'dark'}">${ev}</span>
       <span class="why">${then}</span>
@@ -304,7 +307,7 @@ function drawCompare() {
   }
   const q = quality(cur);
   const head = q && cur.parent
-    ? `<div class="verdict"><span class="q" style="background:${q.color}">${q.sym}</span><span><b>${esc(moveNo(cur.parent.fen))} ${esc(sanFr(cur.san || ''))}</b> : ${q.label.toLowerCase()}${verdictMore(cur, q)}</span></div>`
+    ? `<div class="verdict"><span class="q" style="background:${q.color}">${mark(q)}</span><span><b>${esc(moveNo(cur.parent.fen))} ${esc(sanFr(cur.san || ''))}</b> : ${q.label.toLowerCase()}${verdictMore(cur, q)}</span></div>`
     : '';
   box.innerHTML = head + (rows.length ? `<span class="sub">Coups depuis cette position</span>${rows.join('')}` : '')
     + '<span class="hintline">Bouge n\'importe quelle pièce pour explorer une autre idée.</span>';

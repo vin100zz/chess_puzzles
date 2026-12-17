@@ -131,8 +131,8 @@ function boardState() {
     ring: interactive && s.hint === 1 && exp ? sqIndex(exp.slice(0, 2)) : null,
     arrows: interactive && s.hint === 2 && exp ? [{ from: sqIndex(exp.slice(0, 2)), to: sqIndex(exp.slice(2, 4)), color: 'rgba(255,170,0,.85)' }] : [],
     red: s.state === 'wrong' && s.last ? sqIndex(s.last.slice(2, 4)) : null,
-    badge: s.state === 'wrong' && s.last ? { sq: sqIndex(s.last.slice(2, 4)), text: '✕', color: '#e02828' }
-      : s.state === 'solved' && s.last ? { sq: sqIndex(s.last.slice(2, 4)), text: '✓', color: '#81b64c' } : null,
+    badge: s.state === 'wrong' && s.last ? { sq: sqIndex(s.last.slice(2, 4)), html: icon('x', 24, '#fff', 2.8), color: '#e02828' }
+      : s.state === 'solved' && s.last ? { sq: sqIndex(s.last.slice(2, 4)), html: icon('check', 24, '#fff', 2.8), color: '#81b64c' } : null,
   };
   return st;
 }
