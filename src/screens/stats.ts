@@ -64,7 +64,7 @@ export function renderStats(app: HTMLElement) {
         </section>
         <section class="card">
           <b>${recent.length ? `${recent.length > 1 ? `${recent.length} derniers puzzles` : 'Dernier puzzle'}` : 'Derniers puzzles'}</b>
-          ${recent.length ? `<div class="recent">${recent.map((a) => `<span class="${a.ok ? 'ok' : 'ko'}" title="${a.ok ? 'Réussi' : 'Raté'} · ${nf(a.p.rating)}">${a.ok ? '✓' : '✕'}</span>`).join('')}</div>` : '<p class="hintline">Aucun puzzle joué pour l\'instant.</p>'}
+          ${recent.length ? `<div class="recent">${recent.map((a) => `<span class="${a.ok ? 'ok' : 'ko'}" title="${a.ok ? 'Réussi' : 'Raté'} · ${nf(a.p.rating)}">${icon(a.ok ? 'check' : 'x', 16, '#fff', 3)}</span>`).join('')}</div>` : '<p class="hintline">Aucun puzzle joué pour l\'instant.</p>'}
         </section>
       </main>
       ${tabbar('#/stats')}

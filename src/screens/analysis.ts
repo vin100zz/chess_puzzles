@@ -1,12 +1,12 @@
 // Écran Analyse : arbre de variantes libre, Stockfish en direct (3 lignes), qualité de chaque coup.
 import { Chess } from 'chess.js';
 import { Board, checkSq, legalUci, sqIndex, uciSquares } from '../lib/board';
-import { classify, fmtScore, terminal, winWhite, type Eval, type Quality } from '../lib/classify';
+import { classify, fmtScore, Q, terminal, winWhite, type Eval, type Quality } from '../lib/classify';
 import { engine, type Analysis, type Line } from '../lib/engine';
 import { lineText, moveNo, sanFr } from '../lib/notation';
 import { sound } from '../lib/sound';
 import { attempts, type Puzzle } from '../lib/store';
-import { esc, header, icon, ratingChip } from '../lib/ui';
+import { esc, header, icon, mark, ratingChip } from '../lib/ui';
 
 export interface AnalysisCtx { p: Puzzle; tryUci?: string; tryPly?: number; from: string }
 
@@ -33,8 +33,7 @@ let gen = 0;
 let live: Analysis | null = null;
 let raf = 0;
 
-/** Marque d'une qualité : ✓ et × en icônes SVG (comme les cartes de résultat), les autres en symbole. */
-const mark = (q: Quality) => q.key === 'good' ? icon('check', 24, '#fff', 2.8) : q.key === 'miss' ? icon('x', 24, '#fff', 2.8) : q.sym;
+const qMark = (q: Quality) => `<span class="q">${mark(q.glyph, q.color, q.label)}</span>`;
 
 const DEEP = 18;
 const QUICK = 12;
@@ -168,7 +167,7 @@ function drawBoard(anim: [number, number] | null = null) {
     legal: legalUci(c),
     interactive: true,
     arrows: best ? [{ from: sqIndex(best.slice(0, 2)), to: sqIndex(best.slice(2, 4)), color: 'rgba(255,170,0,.8)' }] : [],
-    badge: q && cur.uci ? { sq: sqIndex(cur.uci.slice(2, 4)), html: mark(q), color: q.color } : null,
+    badge: q && cur.uci ? { sq: sqIndex(cur.uci.slice(2, 4)), html: mark(q.glyph, q.color) } : null,
   }, anim);
 }
 
@@ -254,7 +253,7 @@ function chip(n: Node, first: boolean, on: boolean, dim: boolean) {
   const q = quality(n);
   const side = n.parent!.fen.split(' ')[1];
   const num = side === 'w' ? moveNo(n.parent!.fen) : first ? moveNo(n.parent!.fen) : '';
-  return `<button type="button" class="mv${on ? ' on' : ''}${dim ? ' dim' : ''}" data-id="${n.id}">${num ? `<span class="no">${num}</span>` : ''}${q ? `<span class="q" style="background:${q.color}">${mark(q)}</span>` : ''}${esc(sanFr(n.san || ''))}</button>`;
+  return `<button type="button" class="mv${on ? ' on' : ''}${dim ? ' dim' : ''}" data-id="${n.id}">${num ? `<span class="no">${num}</span>` : ''}${q ? qMark(q) : ''}${esc(sanFr(n.san || ''))}</button>`;
 }
 
 function drawStrip() {
@@ -286,7 +285,7 @@ function drawCompare() {
     const ev = n.eval ? fmtScore(n.eval) : '…';
     const white = n.eval ? winWhite(n.eval) >= 50 : true;
     rows.push(`<button type="button" class="cmp" data-id="${n.id}">
-      <span class="q" style="background:${q ? q.color : '#55524f'}">${q ? mark(q) : '·'}</span>
+      ${q ? qMark(q) : '<span class="q" style="background:#55524f">·</span>'}
       <b>${esc(moveNo(cur.fen))} ${esc(sanFr(n.san || ''))}</b>
       <span class="sc ${white ? 'white' : 'dark'}">${ev}</span>
       <span class="why">${then}</span>
@@ -299,7 +298,7 @@ function drawCompare() {
     const l = cur.lines[0];
     const s: Eval = l.mate != null ? { mate: l.mate } : { cp: l.cp };
     rows.push(`<button type="button" class="cmp" data-play="${best}">
-      <span class="q" style="background:#81b64c">★</span>
+      ${qMark(Q.best)}
       <b>${esc(moveNo(cur.fen))} ${esc(sanFr(san))}</b>
       <span class="sc ${winWhite(s) >= 50 ? 'white' : 'dark'}">${fmtScore(s)}</span>
       <span class="why">meilleur coup du moteur</span>
@@ -307,7 +306,7 @@ function drawCompare() {
   }
   const q = quality(cur);
   const head = q && cur.parent
-    ? `<div class="verdict"><span class="q" style="background:${q.color}">${mark(q)}</span><span><b>${esc(moveNo(cur.parent.fen))} ${esc(sanFr(cur.san || ''))}</b> : ${q.label.toLowerCase()}${verdictMore(cur, q)}</span></div>`
+    ? `<div class="verdict">${qMark(q)}<span><b>${esc(moveNo(cur.parent.fen))} ${esc(sanFr(cur.san || ''))}</b> : ${q.label.toLowerCase()}${verdictMore(cur, q)}</span></div>`
     : '';
   box.innerHTML = head + (rows.length ? `<span class="sub">Coups depuis cette position</span>${rows.join('')}` : '')
     + '<span class="hintline">Bouge n\'importe quelle pièce pour explorer une autre idée.</span>';

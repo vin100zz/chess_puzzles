@@ -8,8 +8,8 @@ export const sqName = (i: number) => FILES[i & 7] + ((i >> 3) + 1);
 export const sqIndex = (n: string) => FILES.indexOf(n[0]) + 8 * (+n[1] - 1);
 
 export interface Arrow { from: number; to: number; color: string }
-/** Pastille posée sur une case : `html` est une icône SVG (ui.icon) ou un symbole texte. */
-export interface Badge { sq: number; html: string; color: string }
+/** Pastille posée sur une case : `html` est une pastille SVG (ui.mark). */
+export interface Badge { sq: number; html: string }
 export interface BoardState {
   fen: string;
   last?: [number, number] | null;
@@ -207,7 +207,6 @@ export class Board {
     if (!bd) return;
     const [x, y] = this.xy(bd.sq);
     this.badgeEl.innerHTML = bd.html;
-    this.badgeEl.style.background = bd.color;
     this.badgeEl.style.left = `calc(${Math.min(x + 1, 8) * 12.5}% - var(--badge) * 0.72)`;
     this.badgeEl.style.top = `calc(${y * 12.5}% - var(--badge) * 0.28)`;
     this.badgeEl.classList.toggle('edge-r', x === 7);

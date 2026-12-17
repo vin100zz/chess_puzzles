@@ -151,8 +151,8 @@ header.top h1 { margin: 0; font: 800 19px var(--head); white-space: nowrap; over
 .ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -50%); }
 .ghost .pc { filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .35)); }
 .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
-.qbadge { position: absolute; z-index: 6; width: var(--badge); height: var(--badge); border-radius: 50%; color: #fff; display: grid; place-items: center; font-size: calc(var(--badge) * .48); font-weight: 800; box-shadow: 0 1px 3px rgba(0, 0, 0, .55); pointer-events: none; }
-.qbadge svg, .q svg { width: 62%; height: 62%; }
+.qbadge { position: absolute; z-index: 6; width: var(--badge); height: var(--badge); border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .55); pointer-events: none; }
+.mark { display: block; width: 100%; height: 100%; }
 .qbadge.edge-t { top: 1px !important; }
 .qbadge.edge-r { left: calc(100% - var(--badge) - 1px) !important; }
 .promo { position: absolute; z-index: 20; width: 12.5%; display: flex; flex-direction: column; background: #fff; border-radius: 4px; overflow: hidden; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }

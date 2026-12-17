@@ -37,6 +37,35 @@ export function icon(name: keyof typeof P | string, size = 24, color = 'currentC
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
 }
 
+// Pastilles de qualité / résultat : disque coloré à rebord, glyphe blanc dessiné au trait.
+// Même grille 24×24 que les icônes : ✓ et × reprennent exactement P.check et P.x.
+const GW = 3.2;
+const dot = (x: number) => `<path d="M${x} 19.2h.01" stroke-width="${GW + 0.8}"/>`;
+const bang = (x = 12) => `<path d="M${x} 5.2v8.3"/>${dot(x)}`;
+const quest = `<path d="M8.6 8.6a3.6 3.6 0 1 1 5.2 3.2c-1.1.55-1.8 1.3-1.8 2.4v.1"/>${dot(12)}`;
+const at = (dx: number, s: number, g: string) => `<g transform="translate(${12 + dx} 12) scale(${s}) translate(-12 -12)">${g}</g>`;
+const star = (() => {
+  const pts = Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 3.3 : 7.8;
+    return `${(12 + r * Math.cos(a)).toFixed(2)},${(12.7 + r * Math.sin(a)).toFixed(2)}`;
+  });
+  return `<polygon points="${pts.join(' ')}" fill="currentColor" stroke-width="2"/>`;
+})();
+const G: Record<string, string> = {
+  check: P.check, x: P.x, star, bang: bang(), bang2: bang(8.6) + bang(15.4),
+  quest, quest2: at(-4.4, 0.84, quest) + at(4.4, 0.84, quest),
+  questbang: at(-2.6, 0.84, quest) + at(5.3, 0.84, bang()),
+};
+export type Glyph = 'check' | 'x' | 'star' | 'bang' | 'bang2' | 'quest' | 'quest2' | 'questbang';
+
+/** Pastille ronde : `label` la rend lisible par les lecteurs d'écran, sinon elle est décorative. */
+export function mark(g: Glyph, color: string, label = '') {
+  const glyph = (c: string, dy: number) => `<g transform="translate(16 ${15.5 + dy}) translate(-12 -12)" color="${c}" stroke="currentColor" fill="none" stroke-width="${GW}" stroke-linecap="round" stroke-linejoin="round">${G[g]}</g>`;
+  return `<svg class="mark" viewBox="0 0 32 32" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>`
+    + `<circle cx="16" cy="16.5" r="15.5" fill="${color}"/><circle cx="16" cy="16.5" r="15.5" fill="#000" opacity=".25"/>`
+    + `<circle cx="16" cy="15.5" r="15.5" fill="${color}"/>${glyph('rgba(0,0,0,.2)', 1.1)}${glyph('#fff', 0)}</svg>`;
+}
+
 export const ratingChip = () => `<span class="chip-rating"><img src="pieces/wN.png" alt="">${profile ? nf(profile.r) : '—'}</span>`;
 
 export function header(title: string, o: { back?: string; right?: string; sub?: string } = {}) {

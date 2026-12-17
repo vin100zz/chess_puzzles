@@ -1,17 +1,18 @@
 // Qualité d'un coup, à la chess.com : perte de chances de gain (formule Lichess).
 import { Chess, type Square } from 'chess.js';
 import type { Score } from './engine';
+import type { Glyph } from './ui';
 
-export interface Quality { key: string; sym: string; color: string; label: string }
+export interface Quality { key: string; sym: string; glyph: Glyph; color: string; label: string }
 export const Q: Record<string, Quality> = {
-  brilliant: { key: 'brilliant', sym: '!!', color: '#1baca6', label: 'Brillant' },
-  best: { key: 'best', sym: '★', color: '#81b64c', label: 'Meilleur coup' },
-  excellent: { key: 'excellent', sym: '!', color: '#96bc4b', label: 'Excellent' },
-  good: { key: 'good', sym: '✓', color: '#95b776', label: 'Bon coup' },
-  inaccuracy: { key: 'inaccuracy', sym: '?!', color: '#f7c631', label: 'Imprécision' },
-  mistake: { key: 'mistake', sym: '?', color: '#ffa459', label: 'Erreur' },
-  miss: { key: 'miss', sym: '×', color: '#ff7769', label: 'Occasion manquée' },
-  blunder: { key: 'blunder', sym: '??', color: '#fa412d', label: 'Gaffe' },
+  brilliant: { key: 'brilliant', glyph: 'bang2', sym: '!!', color: '#1baca6', label: 'Brillant' },
+  best: { key: 'best', glyph: 'star', sym: '★', color: '#81b64c', label: 'Meilleur coup' },
+  excellent: { key: 'excellent', glyph: 'bang', sym: '!', color: '#96bc4b', label: 'Excellent' },
+  good: { key: 'good', glyph: 'check', sym: '✓', color: '#95b776', label: 'Bon coup' },
+  inaccuracy: { key: 'inaccuracy', glyph: 'questbang', sym: '?!', color: '#f7c631', label: 'Imprécision' },
+  mistake: { key: 'mistake', glyph: 'quest', sym: '?', color: '#ffa459', label: 'Erreur' },
+  miss: { key: 'miss', glyph: 'x', sym: '×', color: '#ff7769', label: 'Occasion manquée' },
+  blunder: { key: 'blunder', glyph: 'quest2', sym: '??', color: '#fa412d', label: 'Gaffe' },
 };
 
 /** Score « partie finie » : gagnant ou nulle. */
