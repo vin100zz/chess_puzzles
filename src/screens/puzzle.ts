@@ -46,6 +46,9 @@ const sideName = (c: 'w' | 'b') => (c === 'w' ? 'Blancs' : 'Noirs');
 
 export interface PuzzleRoute { mode: Mode; theme?: string; phase?: string; id?: string; fresh?: boolean }
 
+/** Un puzzle est commencé mais pas terminé : recharger la page le ferait perdre. */
+export const puzzleBusy = () => !!S && ['loading', 'intro', 'play', 'good', 'wrong'].includes(S.state);
+
 export function renderPuzzle(app: HTMLElement, r: PuzzleRoute) {
   root = app;
   const sameMode = S && S.mode === r.mode && S.theme === r.theme && S.phase === r.phase;

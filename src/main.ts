@@ -6,7 +6,7 @@ import { toast } from './lib/ui';
 import { renderAnalysis } from './screens/analysis';
 import { renderHome, renderWelcome } from './screens/home';
 import { renderErrors, renderThemes } from './screens/lists';
-import { renderPuzzle } from './screens/puzzle';
+import { puzzleBusy, renderPuzzle } from './screens/puzzle';
 import { applyBoardTheme, renderSettings } from './screens/settings';
 import { renderStats } from './screens/stats';
 import type { Mode } from './lib/store';
@@ -56,11 +56,31 @@ async function boot() {
   applyBoardTheme();
   window.addEventListener('hashchange', route);
   route();
+  // Mise à jour : le nouveau service worker prend la main dès qu'il est installé (autoUpdate),
+  // puis la page se recharge, mais seulement quand ça ne coupe rien. Android garde l'appli en
+  // mémoire, donc on revérifie aussi à chaque retour au premier plan, pas seulement au lancement.
+  let reload = false;
+  const apply = () => { if (reload && calm()) location.reload(); };
   registerSW({
     immediate: true,
     onOfflineReady() { toast('Prêt hors ligne : 100 000 puzzles et Stockfish sont sur ton téléphone.'); },
-    onNeedRefresh() { toast('Mise à jour installée : elle sera active au prochain lancement.'); },
+    onNeedReload() { reload = true; apply(); },
+    onRegisteredSW(_url, r) {
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) r?.update().catch(() => {}); });
+    },
   });
+  window.addEventListener('hashchange', apply);
+  document.addEventListener('visibilitychange', apply);
+  setInterval(apply, 1000);
+}
+
+/** Moment où recharger la page ne fait rien perdre. */
+function calm() {
+  const path = location.hash.replace(/^#\/?/, '').split('?')[0];
+  if (['accueil', 'themes', 'stats', 'erreurs'].includes(path)) return true;
+  if (path === 'reglages') return !document.hidden; // le sélecteur de fichier (import) met la page en arrière-plan
+  if (path === 'puzzle') return document.hidden && !puzzleBusy(); // au retour, un nouveau puzzle
+  return false; // analyse (variantes en mémoire), bienvenue (formulaire)
 }
 
 void boot();

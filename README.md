@@ -17,6 +17,11 @@ npm run preview    # http://127.0.0.1:4173 : la version construite, avec le mode
 Sur le téléphone : ouvrir https://vin100zz.github.io/chess_puzzles/ dans Chrome, menu ⋮ puis « Installer l'application ».
 Il faut une première visite en ligne ; ensuite tout part du cache (environ 6,5 Mo).
 
+Mises à jour : l'appli cherche une nouvelle version à chaque lancement et à chaque retour au premier plan.
+Une fois téléchargée, elle s'applique d'elle-même dès qu'on est sur un écran calme (accueil, thèmes, stats,
+erreurs, réglages), ou quand l'appli passe en arrière-plan entre deux puzzles ; jamais au milieu d'un puzzle
+ou d'une analyse.
+
 ## Ce qu'il y a dedans
 
 | Dossier | Rôle |
